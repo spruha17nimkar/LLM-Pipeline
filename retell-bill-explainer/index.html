@@ -217,6 +217,11 @@ ol.rulelist li{margin:0 0 8px}
 .idea .test{margin-top:auto;font-size:13.5px;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:10px}
 .idea .test b{font-weight:600}
 
+/* Why I built this */
+.why-text{font-family:var(--display);font-size:clamp(20px,2.4vw,26px);line-height:1.4;max-width:760px;margin:0 0 20px;color:var(--ink-2)}
+.why-contact{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:16px;font-weight:600;margin:0}
+.why-contact span{color:var(--muted);font-weight:400}
+
 /* Footer */
 footer{padding:40px 0 56px;font-size:14px;color:var(--ink-2)}
 footer .wrap{border-top:3px double var(--ink);padding-top:22px}
@@ -395,7 +400,7 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
       <p class="kicker">01 &middot; The problem</p>
       <h2>Anatomy of a minute</h2>
       <p class="claim">Retell's per-minute price is clear. <em>The final bill depends on rules most customers never see in one place.</em></p>
-      <p class="small" style="margin-top:22px;max-width:480px">Customers in Retell's community forum ask how much they really pay per minute, whether calls are rounded, and whether voicemail is billed. One customer expected about $0.12 a minute and worked out about $1.47. This page collects the billing rules from the pricing page and docs, applies them to a call log, and shows the result line by line.</p>
+      <p class="small" style="margin-top:22px;max-width:480px">Customers in Retell's community forum ask how much they really pay per minute, whether calls are rounded, and whether voicemail is billed. In one thread, a customer expected about $0.12 a minute and worked out about $1.47. It turned out to be a spreadsheet mix-up, and the real rate was close to advertised. That is the point: the bill is hard enough to read that a careful customer got it wrong by more than 10x. This page collects the billing rules from the pricing page and docs, applies them to a call log, and shows the result line by line.</p>
     </div>
     <div class="receipt" role="img" aria-label="Receipt for one connected minute on the default setup: voice infra 0.055, LLM 0.040, TTS 0.015, telephony 0.015, add-ons 0.000, total 0.125 dollars. With a 6,000 token prompt the minute costs 0.180. A 6 second call billed at the 10 second minimum works out to 0.198 per minute.">
       <div class="r-head p" style="--i:0"><span>One connected minute</span><span>Default setup</span></div>
@@ -628,12 +633,12 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     <div class="grid2">
       <div class="notice">
         <h3>The long-prompt threshold</h3>
-        <p>Retell's billing docs and pricing page both say agent usage scales once prompt tokens pass 4,000. A reply in the community thread "Urgent Billing Transparency and Invoice Discrepancy Review" (May 2026), written in Retell's voice, says above 3,500 tokens, with a factor of tokens / 3,500. A customer can't tell which applies. This tool uses 4,000, the figure in the docs.</p>
+        <p>Retell's billing docs and pricing page both say agent usage scales once prompt tokens pass 4,000. A reply in the community thread "Urgent Billing Transparency and Invoice Discrepancy Review" (May 2026), posted in reply to the customer, says above 3,500 tokens, with a factor of tokens / 3,500. A customer can't tell which applies. This tool uses 4,000, the figure in the docs.</p>
         <p class="calc" id="threshold-calc"></p>
       </div>
       <div class="notice">
         <h3>The verified phone number fee</h3>
-        <p>Both subscription tables on the pricing page list it at $10 per number per month, and the second one also says "One-time $10 fee". A community thread from March 2026 reports a $100 charge, which Retell support called a bug and refunded. A customer reading all three can't tell what their invoice should show.</p>
+        <p>Both subscription tables on the pricing page list it at $10 per number per month, and the second one also says "One-time $10 fee". A $100 charge was reported in a community thread from March 2026. A customer reading all three can't tell what their invoice should show.</p>
       </div>
     </div>
     <p class="closing">Small gaps like these turn into support tickets and lost trust. One clear source of truth fixes both.</p>
@@ -691,6 +696,16 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
         <p class="test"><b>How I'd test it:</b> 4 to 6 week pilot on a small customer group, watching conversion, expansion and gross margin per minute.</p>
       </article>
     </div>
+  </div>
+</section>
+
+<!-- 7. WHY I BUILT THIS -->
+<section id="why">
+  <div class="wrap">
+    <p class="kicker">07 &middot; About</p>
+    <h2>Why I built this</h2>
+    <p class="why-text">I'm Spruha Nimkar. I applied for Retell's first pricing role. Customers are telling Retell in the forum that the bill is hard to read, so I built a v1 of the fix from public information. With real usage and margin data, this could become a customer-facing bill explainer, an internal deal desk calculator, and the base of Retell's pricing data. I'd love to build that.</p>
+    <p class="why-contact"><a href="mailto:nimkarspruha17@gmail.com">nimkarspruha17@gmail.com</a><span aria-hidden="true">&middot;</span><a href="https://spruha-nimkar.netlify.app" rel="noopener">spruha-nimkar.netlify.app</a></p>
   </div>
 </section>
 
@@ -999,7 +1014,7 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
         if (p < 0.65) return [ri(15, 40), t, true, 'voicemail', 0, 0, 0, true];
         return [ri(30, 65), t, true, 'completed', 0, 0, 0, true];
       }),
-      note: 'A low-volume account testing outbound calls: 18 calls, mostly short or voicemail, with 2 Retell numbers and 1 verified number. On the default setup it lands in the same range as the $1.47 a minute one forum customer reported, using only published prices.' },
+      note: 'A low-volume account testing outbound calls: 18 calls, mostly short or voicemail, with 2 Retell numbers and 1 verified number. On the default setup, fixed fees alone push it past $1 a minute, using only published prices.' },
     { key: 'outbound', name: 'Outbound campaign',
       csv: genLog(7, 24, 'O-', function (p, ri, tok) {
         var t = tok(2800, 4400);
