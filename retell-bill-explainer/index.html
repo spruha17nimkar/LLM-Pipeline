@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retell Bill Explainer</title>
+<meta name="description" content="An independent tool that applies Retell AI's public billing rules to a call log and shows the real cost per minute, and why.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23111'/%3E%3Cpath d='M9 9h14M9 14h14M9 19h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#121212;
+  --ink-2:#2b2b2b;
+  --muted:#626262;
+  --rule:#dcdcd8;
+  --rule-strong:#121212;
+  --soft:#f5f5f2;
+  --accent:#0b5d63;
+  --accent-soft:#e5efef;
+  --warn:#d6452f;
+  --warn-soft:#fbe8e4;
+  --display:'Newsreader', Georgia, 'Times New Roman', serif;
+  --sans:'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 var(--sans);overflow-x:hidden}
+a{color:var(--accent)}
+a:hover{color:var(--ink)}
+.num,table td.n,table th.n{font-variant-numeric:tabular-nums;text-align:right}
+.tab{font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* Masthead */
+.masthead{border-bottom:3px double var(--rule-strong)}
+.masthead .top{display:flex;justify-content:space-between;gap:16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 0 10px;border-bottom:1px solid var(--rule)}
+.masthead h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,5vw,52px);line-height:1.05;letter-spacing:-.01em;margin:18px 0 18px}
+.masthead h1 span{font-weight:500;color:var(--muted)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;padding:0 0 14px}
+nav.toc a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent}
+nav.toc a:hover{border-bottom-color:var(--ink)}
+
+/* Sections */
+section{padding:56px 0;border-bottom:1px solid var(--rule)}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+h2{font-family:var(--display);font-weight:600;font-size:clamp(26px,3.6vw,38px);line-height:1.1;margin:0 0 12px;letter-spacing:-.005em}
+h3{font-family:var(--display);font-weight:600;font-size:22px;line-height:1.2;margin:0 0 8px}
+.lede{font-size:18px;color:var(--ink-2);max-width:720px;margin:0 0 28px}
+.small{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+
+/* Hero */
+.hero{padding-top:44px}
+.hero .grid2{grid-template-columns:1.05fr .95fr;align-items:center}
+.hero h2{font-size:clamp(38px,6vw,68px);line-height:1;margin-bottom:20px}
+.hero .claim{font-family:var(--display);font-size:clamp(20px,2.4vw,26px);line-height:1.35;color:var(--ink-2);max-width:520px;margin:0}
+.hero .claim em{font-style:normal;border-bottom:2px solid var(--warn)}
+.receipt{background:#fff;border:1px solid var(--rule);box-shadow:0 1px 0 var(--rule),0 18px 40px -24px rgba(0,0,0,.25);padding:22px 22px 30px;max-width:440px;justify-self:end;width:100%;position:relative;font-size:14.5px}
+.receipt::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-9px;height:10px;background:linear-gradient(-45deg,transparent 6px,#fff 0) 0 0/12px 10px repeat-x,linear-gradient(45deg,transparent 6px,#fff 0) 0 0/12px 10px repeat-x;filter:drop-shadow(0 1px 0 var(--rule))}
+.r-head{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-bottom:10px;border-bottom:1px dashed #bdbdb7;margin-bottom:8px}
+.r-line{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+.r-line .lbl{white-space:nowrap}
+.r-line .lead{flex:1;border-bottom:1px dotted #b8b8b2;transform:translateY(-4px);min-width:12px}
+.r-line .amt{font-variant-numeric:tabular-nums;font-weight:500}
+.r-line .lbl small{color:var(--muted);font-size:12px}
+.r-total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--ink);border-bottom:3px double var(--ink);margin-top:8px;padding:9px 0;font-weight:700}
+.r-total .amt{font-size:20px;font-variant-numeric:tabular-nums}
+.r-sub{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
+.r-line.warn{color:var(--warn)}
+.r-line.warn .lbl{white-space:normal}
+.r-note{font-size:12.5px;color:var(--muted);padding:0 0 6px;font-variant-numeric:tabular-nums}
+.r-note b{color:var(--warn);font-weight:600}
+.receipt .p{animation:print .42s ease-out both;animation-delay:calc(var(--i) * 140ms + 150ms)}
+@keyframes print{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.receipt .p{animation:none}}
+
+/* Configurator */
+.panel{border-top:2px solid var(--ink);padding-top:18px}
+.field{margin:0 0 20px}
+.field > label,.field .lab{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+select{width:100%;font:inherit;font-size:15px;padding:10px 36px 10px 12px;border:1px solid #bdbdb7;border-radius:3px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23121212' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;-webkit-appearance:none;color:var(--ink)}
+select:focus,input:focus-visible,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:14px;cursor:pointer;line-height:1.35}
+.check input{margin:2px 0 0;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.check .r{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font-size:13px;font-weight:600;padding:0;margin-bottom:8px}
+.range-row{display:flex;align-items:center;gap:14px}
+input[type=range]{flex:1;accent-color:var(--accent);height:24px}
+.range-row output{font-variant-numeric:tabular-nums;font-weight:600;min-width:96px;text-align:right}
+.switch{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .track{width:42px;height:24px;border-radius:12px;background:#c9c9c4;position:relative;flex:none;transition:background .15s}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked + .track{background:var(--accent)}
+.switch input:checked + .track::after{transform:translateX(18px)}
+.switch input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:2px}
+
+.result{background:var(--soft);border-top:2px solid var(--ink);padding:22px 22px 18px;position:sticky;top:16px}
+.bigs{display:grid;grid-template-columns:1fr;gap:0}
+.big{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.big .k{font-size:14px;color:var(--ink-2)}
+.big .k small{display:block;font-size:12px;color:var(--muted)}
+.big .v{font-family:var(--display);font-weight:600;font-size:clamp(30px,4vw,42px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big .v .u{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--muted);margin-left:4px}
+.big.eff .v{color:var(--accent)}
+.big.pct .v.up{color:var(--warn)}
+table.mini{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0 6px}
+table.mini td{padding:4px 0;border-bottom:1px dotted #c9c9c4}
+table.mini tr.sur td{color:var(--warn)}
+table.mini tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
+.shortcheck{font-size:13.5px;margin:12px 0 0;padding:10px 12px;background:#fff;border-left:3px solid var(--accent)}
+.shortcheck.on{border-left-color:var(--warn)}
+.notes{list-style:none;padding:0;margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+.notes li{padding:3px 0}
+.notes b{color:var(--ink-2);font-weight:600}
+
+/* Analyzer */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border:1.5px solid var(--warn);color:var(--warn);border-radius:2px}
+.badge.user{border-color:var(--accent);color:var(--accent)}
+button,.btn{font:inherit;font-size:14px;font-weight:500;padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:3px;cursor:pointer}
+button.primary{background:var(--ink);color:#fff}
+button:hover,.btn:hover{background:var(--ink);color:#fff}
+.file-label{display:inline-flex;align-items:center}
+.file-label input{position:absolute;width:1px;height:1px;opacity:0}
+.file-label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+textarea{width:100%;min-height:220px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:12px;border:1px solid #bdbdb7;border-radius:3px;resize:vertical;color:var(--ink);background:#fcfcfa;white-space:pre;overflow:auto}
+details.cols{font-size:13.5px;margin:10px 0 0}
+details summary{cursor:pointer;font-weight:600}
+details.cols dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0 0}
+details.cols dt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+details.cols dd{margin:0;color:var(--ink-2)}
+.errors{font-size:13px;color:var(--warn);margin:8px 0 0}
+.errors:empty{display:none}
+
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:36px 0 0}
+.card{padding:16px 18px 18px;border-right:1px solid var(--rule)}
+.card:last-child{border-right:0}
+.card .k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card .v{font-family:var(--display);font-weight:600;font-size:clamp(28px,3.4vw,40px);line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.card .s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card.gap .v{color:var(--warn)}
+.card.gap.down .v{color:var(--accent)}
+
+.wf{margin:40px 0 0}
+.wf h3{margin-bottom:2px}
+.wf-rows{margin-top:16px;border-top:1px solid var(--rule)}
+.wf-row{display:grid;grid-template-columns:230px 1fr 92px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.wf-label{font-size:14px}
+.wf-label small{display:block;font-size:12px;color:var(--muted)}
+.wf-row.total .wf-label{font-weight:700}
+.wf-track{position:relative;height:22px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#ecece8 calc(25% - 1px) 25%)}
+.wf-bar{position:absolute;top:0;bottom:0;min-width:2px}
+.wf-bar.total{background:var(--accent)}
+.wf-bar.up{background:var(--warn)}
+.wf-bar.down{background:#8a8a86}
+.wf-bar.zero{background:#c9c9c4;min-width:2px;width:2px !important}
+.wf-amt{font-variant-numeric:tabular-nums;text-align:right;font-size:14px;font-weight:600}
+.wf-amt.up{color:var(--warn)}
+.wf-amt.zero{color:var(--muted);font-weight:400}
+
+.tablehead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:44px 0 10px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.calls{width:100%;border-collapse:collapse;font-size:13.5px}
+table.calls th{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+table.calls td{padding:8px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.calls tbody tr:hover{background:#fafaf7}
+table.calls tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+td.id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:11.5px;padding:2px 6px;border-radius:2px;white-space:nowrap;background:#efefeb;color:var(--ink-2)}
+.tag.up{background:var(--warn-soft);color:#a3301e}
+.tag.info{background:var(--accent-soft);color:var(--accent)}
+.muted{color:var(--muted)}
+
+/* Rules list */
+details.rules{margin:28px 0 0;border-top:1px solid var(--rule);padding-top:14px}
+ol.rulelist{margin:12px 0 0;padding-left:22px;font-size:14px}
+ol.rulelist li{margin:0 0 8px}
+.assume{font-size:13.5px;background:var(--soft);padding:12px 14px;margin:12px 0 0}
+.assume ul{margin:6px 0 0;padding-left:18px}
+
+/* Savings + insight cards */
+.save-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.save{border-top:2px solid var(--ink);padding-top:14px}
+.save .fig{font-family:var(--display);font-weight:600;font-size:34px;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.save p{margin:0 0 8px;font-size:15px}
+.save .src{font-size:12.5px;color:var(--muted)}
+.empty-note{font-size:14px;color:var(--muted)}
+
+.notice{border-top:2px solid var(--ink);padding-top:14px}
+.notice p{margin:0 0 10px}
+.notice .calc{font-size:14px;background:var(--warn-soft);padding:10px 12px;font-variant-numeric:tabular-nums}
+.closing{font-family:var(--display);font-size:clamp(20px,2.4vw,26px);line-height:1.35;margin:36px 0 0;max-width:760px}
+
+.idea{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column}
+.idea .no{font-family:var(--display);font-size:15px;color:var(--accent);font-weight:600}
+.idea p{margin:0 0 10px;font-size:15px}
+.idea .test{margin-top:auto;font-size:13.5px;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:10px}
+.idea .test b{font-weight:600}
+
+/* Footer */
+footer{padding:40px 0 56px;font-size:14px;color:var(--ink-2)}
+footer .wrap{border-top:3px double var(--ink);padding-top:22px}
+footer p{margin:0 0 8px}
+footer .who{font-weight:600}
+footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
+
+/* Responsive */
+@media (max-width:900px){
+  .grid2,.hero .grid2{grid-template-columns:1fr;gap:32px}
+  .receipt{justify-self:start}
+  .result{position:static}
+  .cards{grid-template-columns:1fr 1fr}
+  .card:nth-child(2){border-right:0}
+  .card:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+  .save-cards,.grid3{grid-template-columns:1fr}
+  .wf-row{grid-template-columns:170px 1fr 80px}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  section{padding:40px 0}
+  .masthead .top span:last-child{display:none}
+  .checks{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr}
+  .card{border-right:0;border-bottom:1px solid var(--rule)}
+  .card:last-child{border-bottom:0}
+  .wf-row{grid-template-columns:1fr auto;gap:6px 10px}
+  .wf-label{grid-column:1 / -1}
+  .big .v{font-size:30px}
+  .range-row output{min-width:84px}
+  /* Call table becomes stacked cards */
+  table.calls thead{display:none}
+  table.calls,table.calls tbody,table.calls tfoot,table.calls tr,table.calls td{display:block;width:100%}
+  table.calls tr{border:1px solid var(--rule);border-top:2px solid var(--ink);margin:0 0 12px;padding:6px 10px}
+  table.calls td{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--rule);padding:6px 0;text-align:right}
+  table.calls td:last-child{border-bottom:0}
+  table.calls td::before{content:attr(data-label);font-size:12px;font-weight:600;color:var(--muted);text-align:left;flex:none}
+  table.calls td.tagcell{flex-direction:column;align-items:flex-start;text-align:left}
+  table.calls td.tagcell .tags{justify-content:flex-start}
+  table.calls tfoot td.blank{display:none}
+  details.cols dl{grid-template-columns:1fr}
+  details.cols dd{margin-bottom:6px}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="top"><span>December 2026 &middot; Pay-as-you-go pricing</span><span>Independent analysis &middot; v1</span></div>
+    <h1>Retell Bill Explainer<span>: an independent v1 by Spruha Nimkar</span></h1>
+    <nav class="toc" aria-label="Sections">
+      <a href="#anatomy">Anatomy of a minute</a>
+      <a href="#configure">Configurator</a>
+      <a href="#analyze">Call log analyzer</a>
+      <a href="#lower">Lower the bill</a>
+      <a href="#noticed">Two things I noticed</a>
+      <a href="#ideas">Pricing ideas</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- 1. HERO -->
+<section class="hero" id="anatomy">
+  <div class="wrap grid2">
+    <div>
+      <p class="kicker">01 &middot; The problem</p>
+      <h2>Anatomy of a minute</h2>
+      <p class="claim">Retell's per-minute price is clear. <em>The final bill depends on rules most customers never see in one place.</em></p>
+      <p class="small" style="margin-top:22px;max-width:480px">Customers in Retell's community forum ask how much they really pay per minute, whether calls are rounded, and whether voicemail is billed. One customer expected about $0.12 a minute and worked out about $1.47. This page collects the billing rules from the pricing page and docs, applies them to a call log, and shows the result line by line.</p>
+    </div>
+    <div class="receipt" role="img" aria-label="Receipt for one connected minute on the default setup: voice infra 0.055, LLM 0.040, TTS 0.015, telephony 0.015, add-ons 0.000, total 0.125 dollars. With a 6,000 token prompt the minute costs 0.180. A 6 second call billed at the 10 second minimum works out to 0.198 per minute.">
+      <div class="r-head p" style="--i:0"><span>One connected minute</span><span>Default setup</span></div>
+      <div class="r-line p" style="--i:1"><span class="lbl">Voice infra</span><span class="lead"></span><span class="amt">$0.055</span></div>
+      <div class="r-line p" style="--i:2"><span class="lbl">LLM <small>(GPT 5.1)</small></span><span class="lead"></span><span class="amt">$0.040</span></div>
+      <div class="r-line p" style="--i:3"><span class="lbl">TTS <small>(standard voice)</small></span><span class="lead"></span><span class="amt">$0.015</span></div>
+      <div class="r-line p" style="--i:4"><span class="lbl">Telephony <small>(Retell US number)</small></span><span class="lead"></span><span class="amt">$0.015</span></div>
+      <div class="r-line p" style="--i:5"><span class="lbl">Add-ons</span><span class="lead"></span><span class="amt">$0.000</span></div>
+      <div class="r-total p" style="--i:6"><span>Per connected minute</span><span class="amt">$0.125</span></div>
+      <div class="r-sub p" style="--i:7">The same minute can cost more</div>
+      <div class="r-line warn p" style="--i:8"><span class="lbl">+ prompt at 6,000 tokens (x1.5)</span><span class="lead"></span><span class="amt">+$0.055</span></div>
+      <div class="r-note p" style="--i:8">Agent usage billed for 90 s instead of 60 s: <b>$0.180 per minute</b></div>
+      <div class="r-line warn p" style="--i:9"><span class="lbl">+ short-call minimum</span><span class="lead"></span><span class="amt">+$0.073</span></div>
+      <div class="r-note p" style="--i:9">6 s call where the AI speaks first, agent billed as 10 s: <b>$0.198 per minute</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. CONFIGURATOR -->
+<section id="configure">
+  <div class="wrap">
+    <p class="kicker">02 &middot; Configurator</p>
+    <h2>Price your own setup</h2>
+    <p class="lede">Pick the parts of your agent. The advertised rate is the sum of the per-minute prices on the pricing page. The effective rate applies the long-prompt rule from Retell's billing docs. This setup also drives the call log analyzer below.</p>
+    <div class="grid2">
+      <div class="panel">
+        <div class="field">
+          <label for="llm">LLM</label>
+          <select id="llm"></select>
+          <p class="hint">Some models show two rates on the pricing page. This tool uses the first listed rate.</p>
+        </div>
+        <div class="field">
+          <label for="tts">Text to speech (TTS)</label>
+          <select id="tts"></select>
+        </div>
+        <div class="field">
+          <label for="tel">Telephony</label>
+          <select id="tel"></select>
+          <p class="hint">Billed on connected seconds. Prompt scaling never applies to telephony.</p>
+        </div>
+        <fieldset>
+          <legend>Per-minute add-ons</legend>
+          <div class="checks" id="addons-min"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Per-call and usage add-ons</legend>
+          <div class="checks" id="addons-call"></div>
+        </fieldset>
+        <div class="field">
+          <label for="tokens">Prompt tokens per turn</label>
+          <div class="range-row">
+            <input type="range" id="tokens" min="1000" max="10000" step="100" value="3000" aria-describedby="tokens-hint">
+            <output id="tokens-out" for="tokens">3,000</output>
+          </div>
+          <p class="hint" id="tokens-hint">Counts the global prompt, function descriptions, node prompts, transcript, tool results and retrieved knowledge base content. Above 4,000, agent time is multiplied by tokens / 4,000.</p>
+        </div>
+        <div class="field">
+          <label class="switch" for="dynamic">
+            <input type="checkbox" id="dynamic" role="switch" checked>
+            <span class="track" aria-hidden="true"></span>
+            <span>Dynamic opening message (AI speaks first)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="result" aria-live="polite">
+        <div class="bigs">
+          <div class="big"><span class="k">Advertised rate<small>Agent usage + telephony</small></span><span class="v" id="r-base">$0.125<span class="u">/min</span></span></div>
+          <div class="big eff"><span class="k">Effective rate<small id="r-eff-sub">After prompt scaling</small></span><span class="v" id="r-eff">$0.125<span class="u">/min</span></span></div>
+          <div class="big pct"><span class="k">Above advertised</span><span class="v" id="r-pct">0.0%</span></div>
+        </div>
+        <table class="mini" id="r-break" aria-label="Per-minute breakdown"></table>
+        <p class="shortcheck" id="r-short"></p>
+        <ul class="notes" id="r-notes"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. ANALYZER -->
+<section id="analyze">
+  <div class="wrap">
+    <p class="kicker">03 &middot; Call log analyzer</p>
+    <h2>What did each call really cost?</h2>
+    <p class="lede">Paste a call log or upload a CSV. Every call is billed with the rules listed below, using the setup from the configurator. The sample has 20 calls: normal conversations, short calls, voicemails and transfers.</p>
+
+    <div class="toolbar">
+      <span class="badge" id="data-badge">Sample data</span>
+      <label class="btn file-label">Upload CSV<input type="file" id="file" accept=".csv,text/csv"></label>
+      <button type="button" id="reset">Restore sample</button>
+      <button type="button" class="primary" id="run">Recalculate</button>
+    </div>
+    <label for="csv" class="small" style="display:block;margin-bottom:6px">Call log (CSV, one call per row)</label>
+    <textarea id="csv" spellcheck="false" aria-describedby="csv-errors"></textarea>
+    <p class="errors" id="csv-errors" role="status"></p>
+    <details class="cols">
+      <summary>How each column is read</summary>
+      <dl>
+        <dt>call_id</dt><dd>Any label.</dd>
+        <dt>connected_seconds</dt><dd>Seconds connected to the Retell agent. For transfers, from answer until the original agent leaves. Ring time is not included. 0 means a failed call, which is not billed.</dd>
+        <dt>prompt_tokens</dt><dd>Prompt tokens for the call. Above 4,000, agent time is scaled.</dd>
+        <dt>dynamic_opening</dt><dd>yes if the AI speaks first. Calls under 10 s with yes are billed 10 s of agent time.</dd>
+        <dt>outcome</dt><dd>completed, voicemail, cold_transfer or warm_transfer.</dd>
+        <dt>agent_seconds_before_transfer</dt><dd>Transfers only. Seconds the original agent was active. Usually equal to connected_seconds; if 0, connected_seconds is used.</dd>
+        <dt>post_transfer_seconds</dt><dd>Transfers only. Line time after the agent leaves. Billed as telephony only.</dd>
+        <dt>transfer_agent_seconds</dt><dd>Warm transfers only. Seconds the transfer agent was active alongside the original agent. Billed as extra agent usage.</dd>
+        <dt>outbound</dt><dd>yes for outbound calls. Branded call and batch call fees apply only to these.</dd>
+      </dl>
+    </details>
+
+    <div class="cards" id="cards" aria-live="polite"></div>
+
+    <div class="wf">
+      <h3>From advertised to actual</h3>
+      <p class="small" id="wf-sub">Each bar is one billing rule. Red bars are amounts the advertised rate does not show.</p>
+      <div class="wf-rows" id="wf"></div>
+    </div>
+
+    <div class="tablehead">
+      <h3 style="margin:0">Per-call breakdown</h3>
+      <span class="small">Costs to 4 decimals. Retell's invoice rounding is not documented.</span>
+    </div>
+    <div class="table-wrap">
+      <table class="calls" id="calls">
+        <thead><tr>
+          <th>Call</th><th>Outcome</th><th class="n">Connected s</th><th class="n">Billed agent s</th><th class="n">Agent</th><th class="n">Telephony</th><th class="n">Add-ons</th><th class="n">Total</th><th>Rules applied</th>
+        </tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+
+    <details class="rules">
+      <summary>The billing rules this tool applies, in one place</summary>
+      <ol class="rulelist">
+        <li>Billing is per second on connected time. Ring time is not charged by Retell. Failed calls are not billed.</li>
+        <li>Short-call minimum: if a call is under 10 seconds and uses a dynamic opening message where the AI speaks first, agent usage is billed as 10 seconds.</li>
+        <li>Long-prompt scaling: if prompt tokens are above 4,000, the scaling factor is tokens / 4,000, and billed agent duration is connected duration x factor, rounded up to the next second. Applies to agent usage only. Telephony stays on connected seconds.</li>
+        <li>Cold transfer: agent charges stop when the agent leaves. Telephony continues until the transferred call ends.</li>
+        <li>Agentic warm transfer: the original agent and the transfer agent are billed separately while both are active. Remaining telephony after handoff is added to the original call.</li>
+        <li>Voicemail: billed only for the time the AI agent is active on the line.</li>
+        <li>Silence and hold time are billed, because speech-to-text stays active.</li>
+      </ol>
+      <p class="small">Sources: <a href="https://www.retellai.com/pricing" rel="noopener">retellai.com/pricing</a> and its FAQ, <a href="https://docs.retellai.com/accounts/billing-exceptions" rel="noopener">docs.retellai.com/accounts/billing-exceptions</a>.</p>
+      <div class="assume"><b>Where the docs are silent, this tool assumes:</b>
+        <ul>
+          <li>On a short call with a long prompt, the 10 s minimum is applied first, then prompt scaling.</li>
+          <li>Per-minute add-ons are part of agent usage (as on the pricing page), so they follow the same billed agent seconds.</li>
+          <li>The transfer agent in a warm transfer is billed at the same agent rate, without prompt scaling.</li>
+          <li>AI QA is counted on the log's total connected minutes, with the first 100 minutes free.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- 4. LOWER THE BILL -->
+<section id="lower">
+  <div class="wrap">
+    <p class="kicker">04 &middot; Savings</p>
+    <h2>How to lower this bill</h2>
+    <p class="lede">Worked out from the call log above. A card only appears when it applies to the data.</p>
+    <div class="save-cards" id="savings"></div>
+  </div>
+</section>
+
+<!-- 5. NOTICED -->
+<section id="noticed">
+  <div class="wrap">
+    <p class="kicker">05 &middot; Source of truth</p>
+    <h2>Two things I noticed in Retell's public pricing info</h2>
+    <p class="lede">Both are small, and both are easy to fix. They are the kind of detail a customer checks when an invoice looks wrong.</p>
+    <div class="grid2">
+      <div class="notice">
+        <h3>The long-prompt threshold</h3>
+        <p>Retell's billing docs say agent usage scales once prompt tokens pass 4,000. A Retell team reply in the community thread "Urgent Billing Transparency and Invoice Discrepancy Review" (May 2026) says above 3,500 tokens. A customer can't tell which applies. This tool uses 4,000, the figure in the docs.</p>
+        <p class="calc" id="threshold-calc"></p>
+      </div>
+      <div class="notice">
+        <h3>The verified phone number fee</h3>
+        <p>One pricing table shows it as $10 a month. Another shows a one-time $10. A thread in the community forum reports a $100 charge. A customer comparing the three has no way to know which one their invoice should show.</p>
+      </div>
+    </div>
+    <p class="closing">Small gaps like these turn into support tickets and lost trust. One clear source of truth fixes both.</p>
+  </div>
+</section>
+
+<!-- 6. IDEAS -->
+<section id="ideas">
+  <div class="wrap">
+    <p class="kicker">06 &middot; Experiments</p>
+    <h2>Three pricing ideas I'd test</h2>
+    <div class="grid3" style="margin-top:24px">
+      <article class="idea">
+        <span class="no">01</span>
+        <h3>Concurrency advice</h3>
+        <p>An extra concurrency slot costs $8 a month. Burst calls above the limit cost $0.10 a minute. At <span class="tab" id="be-2">80</span> burst minutes a month the two are equal, and past that the slot is cheaper.</p>
+        <p>Retell could suggest the slot automatically once an account crosses that line. The customer saves money, and unpredictable burst usage becomes steady monthly revenue.</p>
+        <p class="test"><b>How I'd test it:</b> 4 to 6 week pilot on a small customer group, watching conversion, expansion and gross margin per minute.</p>
+      </article>
+      <article class="idea">
+        <span class="no">02</span>
+        <h3>Rollover on enterprise commits</h3>
+        <p>Let up to 15% of unused committed minutes roll into the next quarter. Less fear of paying for minutes that go unused makes it easier for a customer to commit to a larger volume.</p>
+        <p class="test"><b>How I'd test it:</b> 4 to 6 week pilot on a small customer group, watching conversion, expansion and gross margin per minute.</p>
+      </article>
+      <article class="idea">
+        <span class="no">03</span>
+        <h3>Partner volume rate</h3>
+        <p>Tie a lower per-minute rate to Retell's existing Solution Partner tiers (Gold, Diamond, Elite), so agencies can resell Retell with a margin and have a reason to move up a tier.</p>
+        <p class="test"><b>How I'd test it:</b> 4 to 6 week pilot on a small customer group, watching conversion, expansion and gross margin per minute.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Independent project built from Retell AI's public pricing page and docs (December 2026). Not affiliated with Retell AI. Prices may change.</p>
+    <p class="who">Spruha Nimkar &middot; <a href="mailto:nimkarspruha17@gmail.com">nimkarspruha17@gmail.com</a> &middot; <a href="https://spruha-nimkar.netlify.app" rel="noopener">spruha-nimkar.netlify.app</a></p>
+    <p class="selftest" id="selftest"></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Pricing data: retellai.com/pricing, pay-as-you-go, Dec 2026 ---------- */
+  var P = {
+    infra: 0.055,
+    llm: [
+      ['tell-1', 'Tell-1 (Retell’s own model)', 0.035],
+      ['gpt-5.1', 'GPT 5.1', 0.04],
+      ['claude-5.5-sonnet', 'Claude 5.5 Sonnet', 0.064],
+      ['claude-4.6-sonnet', 'Claude 4.6 Sonnet', 0.08],
+      ['gpt-6.1-terra', 'GPT 6.1 Terra', 0.032],
+      ['claude-4.5-haiku', 'Claude 4.5 Haiku', 0.025],
+      ['gemini-3.0-flash', 'Gemini 3.0 Flash', 0.016],
+      ['gpt-4.1-mini', 'GPT 4.1 mini', 0.0128],
+      ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash Lite', 0.0096],
+      ['gpt-5-mini', 'GPT 5 mini', 0.008],
+      ['gpt-5-nano', 'GPT 5 nano', 0.0016]
+    ],
+    tts: [
+      ['standard', 'Retell Platform, Minimax, Fish, Cartesia, OpenAI or Inworld', 0.015],
+      ['el-flash', 'ElevenLabs Flash', 0.04],
+      ['el-mlv2', 'ElevenLabs Multilingual v2', 0.06],
+      ['el-v3c', 'ElevenLabs v3 Conversational / v4 Turbo', 0.08],
+      ['el-v3', 'ElevenLabs v3 / v4', 0.10]
+    ],
+    tel: [
+      ['retell-us', 'Retell US number', 0.015],
+      ['custom', 'Custom telephony / SIP (your carrier bills separately)', 0],
+      ['in-twilio', 'International example: India via Twilio', 0.15],
+      ['in-telnyx', 'International example: India via Telnyx', 0.25]
+    ],
+    addonsMin: [
+      ['kb', 'Knowledge base', 0.005],
+      ['denoise', 'Advanced denoising', 0.005],
+      ['guard', 'Safety guardrails', 0.005],
+      ['pii', 'PII removal', 0.01]
+    ],
+    qaFreeMin: 100, qaRate: 0.10,
+    branded: 0.10, batch: 0.005,
+    freeSlots: 20, slot: 8, burst: 0.10, number: 2
+  };
+  var DOC_THRESHOLD = 4000;   // billing-exceptions docs
+  var FORUM_THRESHOLD = 3500; // community reply, May 2026
+  var SHORT_MIN = 10;
+
+  var DEFAULT_STATE = {
+    llm: 'gpt-5.1', tts: 'standard', tel: 'retell-us',
+    addons: { kb: false, denoise: false, guard: false, pii: false },
+    qa: false, branded: false, batch: false,
+    tokens: 3000, dynamic: true
+  };
+  var state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i][0] === id) return list[i]; return list[0]; }
+
+  /* ---------- Billing engine ---------- */
+  function getRates(s) {
+    var core = P.infra + find(P.llm, s.llm)[2] + find(P.tts, s.tts)[2];
+    var addon = 0;
+    P.addonsMin.forEach(function (a) { if (s.addons[a[0]]) addon += a[2]; });
+    return { core: core, addon: addon, agent: core + addon, tel: find(P.tel, s.tel)[2] };
+  }
+
+  function scaleSeconds(sec, tokens, threshold) {
+    if (tokens > threshold) return Math.ceil((sec * tokens) / threshold - 1e-9);
+    return sec;
+  }
+
+  function trimNum(x, d) { return String(+x.toFixed(d)); }
+
+  // row: {id, connected, tokens, dynamic, outcome, agentBefore, post, transferAgent, outbound}
+  function billCall(row, r, s, threshold) {
+    var c = Math.max(0, row.connected || 0);
+    var out = {
+      id: row.id, outcome: row.outcome, connected: c, tokens: row.tokens,
+      billedAgent: 0, transferAgentSec: 0, telSec: 0,
+      agentCost: 0, telCost: 0, addonCost: 0, total: 0,
+      tags: [], parts: { adv: 0, other: 0, short: 0, prompt: 0, postTel: 0, overlap: 0, perCall: 0 }
+    };
+    if (c === 0 || row.outcome === 'failed') {
+      out.tags.push(['Failed call: not billed', 'info']);
+      return out;
+    }
+    var isCold = row.outcome === 'cold_transfer', isWarm = row.outcome === 'warm_transfer';
+    var agentActive = c;
+    if ((isCold || isWarm) && row.agentBefore > 0) agentActive = row.agentBefore;
+
+    var minApplied = row.dynamic && agentActive < SHORT_MIN;
+    var minSec = minApplied ? SHORT_MIN : agentActive;
+    var billed = scaleSeconds(minSec, row.tokens, threshold);
+    var post = (isCold || isWarm) ? Math.max(0, row.post || 0) : 0;
+    var tAgent = isWarm ? Math.max(0, row.transferAgent || 0) : 0;
+    var telSec = c + post;
+
+    var perCall = 0;
+    if (row.outbound && s.branded) { perCall += P.branded; out.tags.push(['Branded call +$0.10', 'up']); }
+    if (row.outbound && s.batch) { perCall += P.batch; out.tags.push(['Batch dial +$0.005', 'up']); }
+
+    out.billedAgent = billed;
+    out.transferAgentSec = tAgent;
+    out.telSec = telSec;
+    out.agentCost = r.core * (billed + tAgent) / 60;
+    out.telCost = r.tel * telSec / 60;
+    out.addonCost = r.addon * (billed + tAgent) / 60 + perCall;
+    out.total = out.agentCost + out.telCost + out.addonCost;
+
+    out.parts.adv = (r.agent + r.tel) * c / 60;
+    out.parts.other = r.agent * (agentActive - c) / 60;
+    out.parts.short = r.agent * (minSec - agentActive) / 60;
+    out.parts.prompt = r.agent * (billed - minSec) / 60;
+    out.parts.postTel = r.tel * post / 60;
+    out.parts.overlap = r.agent * tAgent / 60;
+    out.parts.perCall = perCall;
+
+    if (row.tokens > threshold) out.tags.unshift(['Prompt x' + trimNum(row.tokens / threshold, 3), 'up']);
+    if (minApplied) out.tags.unshift(['10s minimum', 'up']);
+    else if (agentActive < SHORT_MIN && !row.dynamic) out.tags.unshift(['Under 10s, no minimum', 'info']);
+    if (isCold) out.tags.push(['Cold transfer telephony', 'up']);
+    if (isWarm) { out.tags.push(['Warm transfer overlap', 'up']); out.tags.push(['Post-transfer telephony', 'up']); }
+    if (row.outcome === 'voicemail') out.tags.push(['Voicemail: agent time only', 'info']);
+    return out;
+  }
+
+  function analyze(rows, s, threshold) {
+    var r = getRates(s);
+    var calls = rows.map(function (row) { return billCall(row, r, s, threshold); });
+    var t = { agent: 0, tel: 0, addon: 0, total: 0, connected: 0, billed: 0 };
+    var wf = { adv: 0, other: 0, short: 0, prompt: 0, postTel: 0, overlap: 0, addons: 0 };
+    calls.forEach(function (c) {
+      t.agent += c.agentCost; t.tel += c.telCost; t.addon += c.addonCost; t.total += c.total;
+      t.connected += c.connected; t.billed += c.billedAgent + c.transferAgentSec;
+      wf.adv += c.parts.adv; wf.other += c.parts.other; wf.short += c.parts.short;
+      wf.prompt += c.parts.prompt; wf.postTel += c.parts.postTel; wf.overlap += c.parts.overlap;
+      wf.addons += c.parts.perCall;
+    });
+    var qaCost = s.qa ? Math.max(0, t.connected / 60 - P.qaFreeMin) * P.qaRate : 0;
+    t.addon += qaCost; t.total += qaCost; wf.addons += qaCost;
+    var naive = wf.adv;
+    return { rates: r, calls: calls, totals: t, wf: wf, qaCost: qaCost, naive: naive,
+      perMin: t.connected > 0 ? t.total / (t.connected / 60) : 0,
+      advRate: r.agent + r.tel };
+  }
+
+  /* ---------- Formatting ---------- */
+  function usd(x, d) {
+    var neg = x < -1e-12, v = Math.abs(x);
+    var s = v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return (neg ? '−' : '') + '$' + s;
+  }
+  function rateStr(x) {
+    var s = x.toFixed(4).replace(/0+$/, '');
+    if (s.split('.')[1].length < 2) s = x.toFixed(2);
+    return '$' + s;
+  }
+  function pct(x) { return (x * 100).toFixed(1) + '%'; }
+  function int(x) { return Math.round(x).toLocaleString('en-US'); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  function plural(n, one, many) { return n === 1 ? one : many; }
+
+  /* ---------- CSV ---------- */
+  var SAMPLE = [
+    'call_id,connected_seconds,prompt_tokens,dynamic_opening,outcome,agent_seconds_before_transfer,post_transfer_seconds,transfer_agent_seconds,outbound',
+    'C-1001,184,3200,yes,completed,0,0,0,no',
+    'C-1002,247,5400,yes,completed,0,0,0,no',
+    'C-1003,7,3100,yes,completed,0,0,0,yes',
+    'C-1004,312,6200,no,completed,0,0,0,no',
+    'C-1005,38,3600,yes,voicemail,0,0,0,yes',
+    'C-1006,141,2800,yes,completed,0,0,0,no',
+    'C-1007,5,3400,yes,completed,0,0,0,yes',
+    'C-1008,90,4800,yes,cold_transfer,90,300,0,no',
+    'C-1009,356,7000,no,completed,0,0,0,no',
+    'C-1010,42,4500,yes,voicemail,0,0,0,yes',
+    'C-1011,198,2500,yes,completed,0,0,0,no',
+    'C-1012,165,5200,yes,warm_transfer,165,420,45,no',
+    'C-1013,9,3800,yes,completed,0,0,0,yes',
+    'C-1014,268,4200,no,completed,0,0,0,yes',
+    'C-1015,27,3300,yes,voicemail,0,0,0,yes',
+    'C-1016,121,6600,yes,cold_transfer,121,510,0,no',
+    'C-1017,233,3900,yes,completed,0,0,0,no',
+    'C-1018,4,2900,yes,completed,0,0,0,yes',
+    'C-1019,210,5800,yes,warm_transfer,210,360,60,no',
+    'C-1020,8,3500,no,completed,0,0,0,yes'
+  ].join('\n');
+
+  var COLS = ['call_id', 'connected_seconds', 'prompt_tokens', 'dynamic_opening', 'outcome',
+    'agent_seconds_before_transfer', 'post_transfer_seconds', 'transfer_agent_seconds', 'outbound'];
+  var OUTCOMES = ['completed', 'voicemail', 'cold_transfer', 'warm_transfer', 'failed'];
+
+  function splitLine(line) {
+    var out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+      else if (ch === ',' && !q) { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out.map(function (x) { return x.trim(); });
+  }
+  function yes(v) { return /^(y|yes|true|1)$/i.test(String(v || '').trim()); }
+  function numOr0(v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : NaN; }
+
+  function parseCSV(text) {
+    var lines = text.replace(/^﻿/, '').split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+    var errors = [], rows = [];
+    if (!lines.length) return { rows: rows, errors: ['The call log is empty.'] };
+    var head = splitLine(lines[0]).map(function (h) { return h.toLowerCase(); });
+    var idx = {};
+    COLS.forEach(function (c) { idx[c] = head.indexOf(c); });
+    var missing = ['connected_seconds', 'prompt_tokens'].filter(function (c) { return idx[c] < 0; });
+    if (missing.length) return { rows: rows, errors: ['Missing required column: ' + missing.join(', ') + '. The first row must be the header.'] };
+    function get(cells, c) { return idx[c] >= 0 ? cells[idx[c]] : ''; }
+    for (var i = 1; i < lines.length; i++) {
+      var cells = splitLine(lines[i]);
+      var conn = numOr0(get(cells, 'connected_seconds'));
+      var tok = numOr0(get(cells, 'prompt_tokens'));
+      if (isNaN(conn) || isNaN(tok)) { errors.push('Row ' + (i + 1) + ' skipped: connected_seconds and prompt_tokens must be numbers.'); continue; }
+      var oc = String(get(cells, 'outcome') || 'completed').toLowerCase().replace(/[\s-]+/g, '_');
+      if (OUTCOMES.indexOf(oc) < 0) { errors.push('Row ' + (i + 1) + ': unknown outcome "' + oc + '", treated as completed.'); oc = 'completed'; }
+      var ab = numOr0(get(cells, 'agent_seconds_before_transfer')), pt = numOr0(get(cells, 'post_transfer_seconds')), ta = numOr0(get(cells, 'transfer_agent_seconds'));
+      rows.push({
+        id: get(cells, 'call_id') || ('row ' + (i + 1)),
+        connected: Math.round(conn), tokens: tok,
+        dynamic: yes(get(cells, 'dynamic_opening')), outcome: oc,
+        agentBefore: isNaN(ab) ? 0 : Math.round(ab), post: isNaN(pt) ? 0 : Math.round(pt), transferAgent: isNaN(ta) ? 0 : Math.round(ta),
+        outbound: yes(get(cells, 'outbound'))
+      });
+    }
+    return { rows: rows, errors: errors };
+  }
+
+  /* ---------- DOM ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+
+  function buildControls() {
+    function fill(sel, list, cur) {
+      sel.innerHTML = list.map(function (o) {
+        return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + ' · ' + rateStr(o[2]) + '/min</option>';
+      }).join('');
+    }
+    fill($('llm'), P.llm, state.llm);
+    fill($('tts'), P.tts, state.tts);
+    fill($('tel'), P.tel, state.tel);
+    $('addons-min').innerHTML = P.addonsMin.map(function (a) {
+      return '<label class="check"><input type="checkbox" data-addon="' + a[0] + '"><span>' + esc(a[1]) + ' <span class="r">+' + rateStr(a[2]) + '/min</span></span></label>';
+    }).join('');
+    $('addons-call').innerHTML =
+      '<label class="check"><input type="checkbox" data-flag="branded"><span>Branded call <span class="r">+$0.10 per outbound call</span></span></label>' +
+      '<label class="check"><input type="checkbox" data-flag="batch"><span>Batch call <span class="r">+$0.005 per dial</span></span></label>' +
+      '<label class="check"><input type="checkbox" data-flag="qa"><span>AI QA <span class="r">100 min free, then $0.10/min</span></span></label>';
+
+    ['llm', 'tts', 'tel'].forEach(function (k) { $(k).addEventListener('change', function (e) { state[k] = e.target.value; update(); }); });
+    $('addons-min').addEventListener('change', function (e) { var k = e.target.getAttribute('data-addon'); if (k) { state.addons[k] = e.target.checked; update(); } });
+    $('addons-call').addEventListener('change', function (e) { var k = e.target.getAttribute('data-flag'); if (k) { state[k] = e.target.checked; update(); } });
+    $('tokens').addEventListener('input', function (e) { state.tokens = +e.target.value; renderConfig(); });
+    $('dynamic').addEventListener('change', function (e) { state.dynamic = e.target.checked; renderConfig(); });
+  }
+
+  function renderConfig() {
+    var r = getRates(state);
+    var base = r.agent + r.tel;
+    var billed60 = scaleSeconds(60, state.tokens, DOC_THRESHOLD);
+    var factor = state.tokens > DOC_THRESHOLD ? state.tokens / DOC_THRESHOLD : 1;
+    var eff = r.agent * billed60 / 60 + r.tel;
+    var diff = base > 0 ? eff / base - 1 : 0;
+
+    $('tokens-out').textContent = int(state.tokens) + ' tokens';
+    $('r-base').innerHTML = usd(base, 3) + '<span class="u">/min</span>';
+    $('r-eff').innerHTML = usd(eff, 3) + '<span class="u">/min</span>';
+    $('r-eff-sub').textContent = factor > 1 ? 'Agent time x' + trimNum(factor, 3) + ' (' + int(state.tokens) + ' tokens)' : 'No scaling at ' + int(state.tokens) + ' tokens';
+    var pe = $('r-pct');
+    pe.textContent = (diff > 0.00005 ? '+' : '') + pct(diff);
+    pe.className = 'v' + (diff > 0.00005 ? ' up' : '');
+
+    var llm = find(P.llm, state.llm), tts = find(P.tts, state.tts), tel = find(P.tel, state.tel);
+    var rows = [
+      ['Voice infra', P.infra], ['LLM: ' + llm[1], llm[2]], ['TTS', tts[2]], ['Per-minute add-ons', r.addon], ['Telephony', r.tel]
+    ];
+    var html = rows.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td class="n">' + usd(x[1], 4) + '</td></tr>'; }).join('');
+    html += '<tr><td><b>Advertised</b></td><td class="n"><b>' + usd(base, 4) + '</b></td></tr>';
+    if (factor > 1) html += '<tr class="sur"><td>+ prompt scaling (' + billed60 + ' s billed per 60 s)</td><td class="n">+' + usd(eff - base, 4) + '</td></tr>';
+    html += '<tr class="tot"><td>Effective per connected minute</td><td class="n">' + usd(eff, 4) + '</td></tr>';
+    $('r-break').innerHTML = html;
+
+    // Short-call check: a 6 s call
+    var sc = 6, scAgent = state.dynamic ? SHORT_MIN : sc;
+    var scBilled = scaleSeconds(scAgent, state.tokens, DOC_THRESHOLD);
+    var scCost = r.agent * scBilled / 60 + r.tel * sc / 60;
+    var sEl = $('r-short');
+    sEl.className = 'shortcheck' + (state.dynamic ? ' on' : '');
+    sEl.innerHTML = state.dynamic
+      ? '<b>Short-call check.</b> With the AI speaking first, a 6 s call is billed as 10 s of agent time' + (scBilled !== scAgent ? ', then scaled to ' + scBilled + ' s' : '') + ': ' + usd(scCost, 4) + ', or ' + usd(scCost / (sc / 60), 3) + ' per minute.'
+      : '<b>Short-call check.</b> With the caller speaking first, a 6 s call is billed on its actual ' + scBilled + ' s of agent time: ' + usd(scCost, 4) + '. The 10 s minimum does not apply.';
+
+    $('r-notes').innerHTML =
+      '<li><b>Not in the per-minute figure:</b></li>' +
+      '<li>Branded call +$0.10 per outbound call. Batch call +$0.005 per dial.</li>' +
+      '<li>AI QA: first 100 min free, then $0.10/min.</li>' +
+      '<li>Concurrency: 20 concurrent calls free, then $8 per extra slot per month. Burst above your limit +$0.10/min.</li>' +
+      '<li>Retell phone numbers: $2/month.</li>' +
+      (state.tel === 'custom' ? '<li>Custom telephony: Retell charges $0; your carrier bills you separately.</li>' : '');
+  }
+
+  var current = null;
+  function runAnalyzer() {
+    var parsed = parseCSV($('csv').value);
+    $('csv-errors').textContent = parsed.errors.join(' ');
+    var a = analyze(parsed.rows, state, DOC_THRESHOLD);
+    current = { rows: parsed.rows, a: a };
+    renderCards(a);
+    renderWaterfall(a);
+    renderTable(a);
+    renderSavings(parsed.rows, a);
+    renderThreshold(parsed.rows, a);
+  }
+
+  function renderCards(a) {
+    var t = a.totals, gap = t.total - a.naive, gp = a.naive > 0 ? gap / a.naive : 0;
+    var mins = t.connected / 60;
+    $('cards').innerHTML =
+      '<div class="card"><div class="k">Total cost</div><div class="v">' + usd(t.total, 2) + '</div><div class="s">' + a.calls.length + ' calls, ' + mins.toFixed(1) + ' connected min</div></div>' +
+      '<div class="card"><div class="k">Naive expectation</div><div class="v">' + usd(a.naive, 2) + '</div><div class="s">' + usd(a.advRate, 3) + '/min advertised x ' + mins.toFixed(1) + ' min</div></div>' +
+      '<div class="card"><div class="k">Effective cost per minute</div><div class="v">' + usd(a.perMin, 3) + '</div><div class="s">vs ' + usd(a.advRate, 3) + ' advertised</div></div>' +
+      '<div class="card gap' + (gap < 0 ? ' down' : '') + '"><div class="k">Gap</div><div class="v">' + (gap >= 0 ? '+' : '') + usd(gap, 2) + '</div><div class="s">' + (gap >= 0 ? '+' : '') + pct(gp) + ' above the naive expectation</div></div>';
+  }
+
+  function renderWaterfall(a) {
+    var w = a.wf;
+    var steps = [
+      { label: 'Advertised cost', sub: usd(a.advRate, 3) + '/min x connected minutes', v: w.adv, total: true },
+      { label: '+ Prompt scaling', sub: 'Prompts over 4,000 tokens', v: w.prompt },
+      { label: '+ Short-call minimums', sub: 'Under 10 s, AI speaks first', v: w.short },
+      { label: '+ Post-transfer telephony', sub: 'Line time after the agent leaves', v: w.postTel },
+      { label: '+ Warm-transfer overlap', sub: 'Transfer agent billed alongside', v: w.overlap },
+      { label: '+ Add-ons', sub: 'Per-call fees and AI QA', v: w.addons }
+    ];
+    if (Math.abs(w.other) > 0.00005) steps.push({ label: 'Agent time adjustment', sub: 'Transfer rows where agent time differs from connected time', v: w.other });
+    steps.push({ label: 'Actual total', sub: 'What the invoice shows', v: a.totals.total, total: true });
+
+    var run = 0, max = 0;
+    steps.forEach(function (s) {
+      if (s.total) { s.start = 0; s.end = s.v; run = s.v; }
+      else { s.start = run; s.end = run + s.v; run = s.end; }
+      max = Math.max(max, s.start, s.end);
+    });
+    if (max <= 0) max = 1;
+    $('wf').innerHTML = steps.map(function (s) {
+      var lo = Math.min(s.start, s.end), hi = Math.max(s.start, s.end);
+      var zero = !s.total && Math.abs(s.v) < 0.000005;
+      var cls = s.total ? 'total' : zero ? 'zero' : s.v > 0 ? 'up' : 'down';
+      var amt = s.total ? usd(s.v, 2) : (s.v >= 0 ? '+' : '') + usd(s.v, 2);
+      return '<div class="wf-row' + (s.total ? ' total' : '') + '">' +
+        '<div class="wf-label">' + esc(s.label) + '<small>' + esc(s.sub) + '</small></div>' +
+        '<div class="wf-track" aria-hidden="true"><div class="wf-bar ' + cls + '" style="left:' + (lo / max * 100).toFixed(3) + '%;width:' + ((hi - lo) / max * 100).toFixed(3) + '%"></div></div>' +
+        '<div class="wf-amt ' + (cls === 'up' || cls === 'zero' ? cls : '') + '">' + amt + '</div></div>';
+    }).join('');
+  }
+
+  var OUTCOME_LABEL = { completed: 'Completed', voicemail: 'Voicemail', cold_transfer: 'Cold transfer', warm_transfer: 'Warm transfer', failed: 'Failed' };
+
+  function renderTable(a) {
+    var body = a.calls.map(function (c) {
+      var billed = c.transferAgentSec ? int(c.billedAgent) + ' + ' + int(c.transferAgentSec) : int(c.billedAgent);
+      var tags = c.tags.length ? c.tags.map(function (t) { return '<span class="tag ' + t[1] + '">' + esc(t[0]) + '</span>'; }).join('') : '<span class="muted">None</span>';
+      return '<tr>' +
+        '<td class="id" data-label="Call">' + esc(c.id) + '</td>' +
+        '<td data-label="Outcome">' + (OUTCOME_LABEL[c.outcome] || esc(c.outcome)) + '</td>' +
+        '<td class="n" data-label="Connected s">' + int(c.connected) + '</td>' +
+        '<td class="n" data-label="Billed agent s">' + billed + '</td>' +
+        '<td class="n" data-label="Agent">' + usd(c.agentCost, 4) + '</td>' +
+        '<td class="n" data-label="Telephony">' + usd(c.telCost, 4) + (c.telSec !== c.connected ? '<br><span class="small">' + int(c.telSec) + ' s</span>' : '') + '</td>' +
+        '<td class="n" data-label="Add-ons">' + usd(c.addonCost, 4) + '</td>' +
+        '<td class="n" data-label="Total"><b>' + usd(c.total, 4) + '</b></td>' +
+        '<td class="tagcell" data-label="Rules applied"><div class="tags">' + tags + '</div></td></tr>';
+    }).join('');
+    $('calls').querySelector('tbody').innerHTML = body || '<tr><td colspan="9" class="muted">No valid calls to show.</td></tr>';
+    var t = a.totals;
+    var qa = a.qaCost > 0 ? ' (incl. AI QA ' + usd(a.qaCost, 2) + ')' : '';
+    $('calls').querySelector('tfoot').innerHTML = '<tr>' +
+      '<td data-label="Total">All calls</td><td class="blank"></td>' +
+      '<td class="n" data-label="Connected s">' + int(t.connected) + '</td>' +
+      '<td class="n" data-label="Billed agent s">' + int(t.billed) + '</td>' +
+      '<td class="n" data-label="Agent">' + usd(t.agent, 4) + '</td>' +
+      '<td class="n" data-label="Telephony">' + usd(t.tel, 4) + '</td>' +
+      '<td class="n" data-label="Add-ons">' + usd(t.addon, 4) + qa + '</td>' +
+      '<td class="n" data-label="Total">' + usd(t.total, 4) + '</td><td class="blank"></td></tr>';
+  }
+
+  function renderSavings(rows, a) {
+    var cards = [];
+    // Prompt
+    var longCalls = a.calls.filter(function (c) { return c.parts.prompt > 0; });
+    if (longCalls.length) {
+      var save = longCalls.reduce(function (s, c) { return s + c.parts.prompt; }, 0);
+      var share = a.totals.total > 0 ? save / a.totals.total : 0;
+      cards.push('<div class="save"><h3>Trim long prompts</h3><div class="fig">' + usd(save, 2) + '</div>' +
+        '<p>' + longCalls.length + ' ' + plural(longCalls.length, 'call', 'calls') + ' had prompts over 4,000 tokens. Trimming them to 4,000 would save ' + usd(save, 2) + ' (' + pct(share) + ').</p>' +
+        '<p class="src">Global prompt, function descriptions, node prompts, transcript, tool results and retrieved knowledge base content all count toward the total.</p></div>');
+    }
+    // Voicemail
+    var vm = a.calls.filter(function (c) { return c.outcome === 'voicemail' && c.total > 0; });
+    if (vm.length) {
+      var vmCost = vm.reduce(function (s, c) { return s + c.total; }, 0);
+      cards.push('<div class="save"><h3>Hang up on voicemail</h3><div class="fig">' + usd(vmCost, 2) + '</div>' +
+        '<p>' + vm.length + ' ' + plural(vm.length, 'call', 'calls') + ' reached voicemail. Turning on "Hang up if reaching voicemail" could save up to ' + usd(vmCost, 2) + '.</p>' +
+        '<p class="src">Voicemail is billed for the time the AI agent is active on the line, so a shorter stay costs less.</p></div>');
+    }
+    // Concurrency
+    var be = P.slot / P.burst;
+    cards.push('<div class="save"><h3>Buy a slot, not burst</h3><div class="fig">' + int(be) + ' min</div>' +
+      '<p>An extra concurrency slot costs $8/month; burst costs $0.10/min. Above ' + int(be) + ' burst minutes a month, a slot is cheaper.</p>' +
+      '<p class="src">Applies to accounts that go past the 20 free concurrent calls. This log has no timestamps, so burst minutes are not measured here.</p></div>');
+    $('savings').innerHTML = cards.join('');
+  }
+
+  function renderThreshold(rows, a) {
+    var alt = analyze(rows, state, FORUM_THRESHOLD);
+    var extra = alt.totals.total - a.totals.total;
+    var n = rows.filter(function (r) { return r.connected > 0 && r.outcome !== 'failed' && r.tokens > FORUM_THRESHOLD; }).length;
+    var n4 = rows.filter(function (r) { return r.connected > 0 && r.outcome !== 'failed' && r.tokens > DOC_THRESHOLD; }).length;
+    $('threshold-calc').innerHTML = 'On the call log above: at 4,000 tokens, ' + n4 + ' ' + plural(n4, 'call is', 'calls are') + ' scaled. If the threshold were 3,500 with the same formula (tokens / 3,500), ' + n + ' ' + plural(n, 'call', 'calls') + ' would be scaled and the bill would be ' + usd(extra, 2) + ' higher (' + usd(alt.totals.total, 2) + ' vs ' + usd(a.totals.total, 2) + ').';
+  }
+
+  function update() { renderConfig(); runAnalyzer(); }
+
+  function setBadge(sample) {
+    var b = $('data-badge');
+    b.textContent = sample ? 'Sample data' : 'Your data';
+    b.className = 'badge' + (sample ? '' : ' user');
+  }
+
+  /* ---------- Self-test ---------- */
+  function selfTest() {
+    var s = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    var r = getRates(s);
+    var r4 = function (x) { return (Math.round(x * 1e4 + 1e-7) / 1e4).toFixed(4); };
+    var results = [];
+    function check(name, cond, detail) { results.push({ name: name, pass: !!cond, detail: detail }); }
+
+    check('Default agent rate is $0.11/min and telephony $0.015/min', r4(r.agent) === '0.1100' && r4(r.tel) === '0.0150', r.agent + ' / ' + r.tel);
+
+    var c1 = billCall({ id: 't1', connected: 60, tokens: 4800, dynamic: false, outcome: 'completed', agentBefore: 0, post: 0, transferAgent: 0, outbound: false }, r, s, DOC_THRESHOLD);
+    check('60 s, 4,800 tokens: factor 1.2, 72 s, agent $0.1320, tel $0.0150, total $0.1470',
+      4800 / DOC_THRESHOLD === 1.2 && c1.billedAgent === 72 && r4(c1.agentCost) === '0.1320' && r4(c1.telCost) === '0.0150' && r4(c1.total) === '0.1470',
+      c1.billedAgent + ' s, ' + r4(c1.agentCost) + ', ' + r4(c1.telCost) + ', ' + r4(c1.total));
+
+    var c2 = billCall({ id: 't2', connected: 6, tokens: 3000, dynamic: true, outcome: 'completed', agentBefore: 0, post: 0, transferAgent: 0, outbound: false }, r, s, DOC_THRESHOLD);
+    check('6 s, dynamic on, 3,000 tokens: 10 s, agent $0.0183, tel $0.0015, total $0.0198',
+      c2.billedAgent === 10 && r4(c2.agentCost) === '0.0183' && r4(c2.telCost) === '0.0015' && r4(c2.total) === '0.0198',
+      c2.billedAgent + ' s, ' + r4(c2.agentCost) + ', ' + r4(c2.telCost) + ', ' + r4(c2.total));
+
+    var c3 = billCall({ id: 't3', connected: 90, tokens: 3000, dynamic: false, outcome: 'cold_transfer', agentBefore: 90, post: 300, transferAgent: 0, outbound: false }, r, s, DOC_THRESHOLD);
+    check('Cold transfer 90 s + 300 s: agent $0.1650, telephony 390 s $0.0975, total $0.2625',
+      r4(c3.agentCost) === '0.1650' && c3.telSec === 390 && r4(c3.telCost) === '0.0975' && r4(c3.total) === '0.2625',
+      r4(c3.agentCost) + ', ' + c3.telSec + ' s ' + r4(c3.telCost) + ', ' + r4(c3.total));
+
+    var c4 = billCall({ id: 't4', connected: 8, tokens: 3000, dynamic: false, outcome: 'completed', agentBefore: 0, post: 0, transferAgent: 0, outbound: false }, r, s, DOC_THRESHOLD);
+    check('8 s, dynamic off: billed agent 8 s (no minimum)', c4.billedAgent === 8, c4.billedAgent + ' s');
+
+    var be = P.slot / P.burst;
+    check('Concurrency break-even $8 / $0.10 = 80 min', Math.round(be * 1e6) / 1e6 === 80, String(be));
+
+    // Waterfall must reconcile to the total on the sample log
+    var a = analyze(parseCSV(SAMPLE).rows, s, DOC_THRESHOLD), w = a.wf;
+    var sum = w.adv + w.other + w.short + w.prompt + w.postTel + w.overlap + w.addons;
+    check('Waterfall steps add up to the actual total', Math.abs(sum - a.totals.total) < 1e-9, sum + ' vs ' + a.totals.total);
+
+    var passed = 0;
+    console.group('Retell Bill Explainer: math self-test');
+    results.forEach(function (t) {
+      if (t.pass) passed++;
+      console.log((t.pass ? 'PASS' : 'FAIL') + ' | ' + t.name + ' | got: ' + t.detail);
+    });
+    console.log(passed + ' of ' + results.length + ' checks passed');
+    console.groupEnd();
+    $('selftest').textContent = 'Math self-test: ' + passed + ' of ' + results.length + ' checks passed on page load (details in the browser console).';
+    return passed === results.length;
+  }
+
+  /* ---------- Init ---------- */
+  buildControls();
+  $('csv').value = SAMPLE;
+  var timer = null;
+  $('csv').addEventListener('input', function () {
+    setBadge($('csv').value.trim() === SAMPLE.trim());
+    clearTimeout(timer); timer = setTimeout(runAnalyzer, 250);
+  });
+  $('run').addEventListener('click', runAnalyzer);
+  $('reset').addEventListener('click', function () { $('csv').value = SAMPLE; setBadge(true); runAnalyzer(); });
+  $('file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () { $('csv').value = String(reader.result || ''); setBadge(false); runAnalyzer(); e.target.value = ''; };
+    reader.onerror = function () { $('csv-errors').textContent = 'Could not read that file.'; };
+    reader.readAsText(f);
+  });
+  $('be-2').textContent = int(P.slot / P.burst);
+  update();
+  selfTest();
+})();
+</script>
+</body>
+</html>
