@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Retell Bill Explainer</title>
 <meta name="description" content="An independent tool that applies Retell AI's public billing rules to a call log and shows the real cost per minute, and why.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Retell Bill Explainer">
+<meta property="og:description" content="Retell's per-minute price is clear. The final bill depends on rules most customers never see in one place. An independent v1 by Spruha Nimkar.">
+<meta property="og:image" content="https://retell-bill-explainer.netlify.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A receipt for one connected minute: $0.125 advertised, and the rules that make it cost more.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Retell Bill Explainer">
+<meta name="twitter:description" content="Paste a call log, see the real cost per minute and exactly which billing rule added what.">
+<meta name="twitter:image" content="https://retell-bill-explainer.netlify.app/og-image.png">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23111'/%3E%3Cpath d='M9 9h14M9 14h14M9 19h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,7 +105,7 @@ legend{font-size:13px;font-weight:600;padding:0;margin-bottom:8px}
 .range-row{display:flex;align-items:center;gap:14px}
 input[type=range]{flex:1;accent-color:var(--accent);height:24px}
 .range-row output{font-variant-numeric:tabular-nums;font-weight:600;min-width:96px;text-align:right}
-.switch{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14px}
+.switch,.field > label.switch{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14px;font-weight:500;margin:0}
 .switch input{position:absolute;opacity:0;width:1px;height:1px}
 .switch .track{width:42px;height:24px;border-radius:12px;background:#c9c9c4;position:relative;flex:none;transition:background .15s}
 .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
@@ -212,8 +224,82 @@ footer p{margin:0 0 8px}
 footer .who{font-weight:600}
 footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
 
+/* Presets */
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{font-size:13.5px;padding:7px 12px;border:1px solid #bdbdb7;border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--ink);background:#fff;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip small{color:inherit;opacity:.7;margin-left:4px}
+.preset-note{font-size:13.5px;color:var(--ink-2);margin:0 0 12px;min-height:1.4em}
+.toolbar .spacer{flex:1}
+.toast{font-size:13px;color:var(--accent);font-weight:600;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+
+/* What-if */
+.whatif{margin:28px 0 0;border:1px solid var(--ink);display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:0}
+.whatif > div{padding:16px 18px;border-right:1px solid var(--rule)}
+.whatif > div:last-child{border-right:0}
+.whatif .wi-title{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);margin:0 0 6px}
+.whatif .wi-head{font-family:var(--display);font-size:20px;font-weight:600;line-height:1.2;margin:0 0 6px}
+.wi-result{background:var(--soft)}
+.wi-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;padding:3px 0;font-variant-numeric:tabular-nums}
+.wi-row.big{font-size:15px;font-weight:700;border-top:1px solid var(--ink);margin-top:4px;padding-top:6px}
+.wi-row .save-amt{color:var(--accent)}
+.wi-reset{margin-top:8px;font-size:13px;padding:5px 10px}
+.whatif.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+
+/* Per-call receipt */
+table.calls tbody tr.call-row{cursor:pointer}
+table.calls tbody tr.call-row td.id::before{content:"+";display:inline-block;width:14px;color:var(--muted);font-weight:700}
+table.calls tbody tr.call-row.open td.id::before{content:"\2212"}
+table.calls tbody tr.call-row.open{background:var(--accent-soft)}
+table.calls tbody tr.call-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);background:#fff}
+.rc{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;padding:18px 16px 20px;animation:open .28s ease-out;position:sticky;left:0;width:min(100%, calc(100vw - 48px))}
+@keyframes open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.rc.still,.rc.still .seg{animation:none}
+.rc h4{font-family:var(--display);font-size:18px;font-weight:600;margin:0 0 10px}
+.lane{display:grid;grid-template-columns:96px 1fr 64px;gap:10px;align-items:center;margin:0 0 10px;font-size:12.5px}
+.lane .ln{color:var(--ink-2);font-weight:600}
+.lane .lt{position:relative;height:20px;display:flex;background:#f0f0ec}
+.lane .lv{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.seg{height:100%;min-width:2px;transform-origin:left;animation:grow .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d) * 120ms)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.seg.agent{background:var(--accent)}
+.seg.min{background:repeating-linear-gradient(135deg,var(--warn) 0 3px,#f08a79 3px 6px)}
+.seg.prompt{background:var(--warn)}
+.seg.overlap{background:#9b2a1a}
+.seg.tel{background:#4a4a48}
+.seg.post{background:repeating-linear-gradient(135deg,#4a4a48 0 3px,#8c8c88 3px 6px)}
+.axis{display:grid;grid-template-columns:96px 1fr 64px;gap:10px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.axis .ax{display:flex;justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-2);margin:12px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;display:inline-block}
+.why{list-style:none;margin:0;padding:0;font-size:13.5px}
+.why li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px dotted #c9c9c4}
+.why li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.why li.up span:last-child{color:var(--warn)}
+.why li.tot{font-weight:700;border-bottom:0;border-top:1px solid var(--ink)}
+.why li.tot span:last-child{font-weight:700}
+.rc .per{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+
+/* Motion: waterfall grows in on scroll, then glides on updates */
+.wf-bar{transform-origin:left center;transition:transform .7s cubic-bezier(.2,.7,.2,1) calc(var(--i) * 110ms),left .45s ease,width .45s ease}
+.js .wf-rows:not(.in) .wf-bar{transform:scaleX(0)}
+.wf-row.hidden{display:none}
+@media (prefers-reduced-motion: reduce){
+  .wf-bar{transition:none}
+  .js .wf-rows:not(.in) .wf-bar{transform:none}
+  .seg,.rc{animation:none}
+}
+
 /* Responsive */
 @media (max-width:900px){
+  .whatif{grid-template-columns:1fr}
+  .whatif > div{border-right:0;border-bottom:1px solid var(--rule)}
+  .whatif > div:last-child{border-bottom:0}
+  .rc{grid-template-columns:1fr;gap:18px}
   .grid2,.hero .grid2{grid-template-columns:1fr;gap:32px}
   .receipt{justify-self:start}
   .result{position:static}
@@ -245,6 +331,14 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
   table.calls td.tagcell{flex-direction:column;align-items:flex-start;text-align:left}
   table.calls td.tagcell .tags{justify-content:flex-start}
   table.calls tfoot td.blank{display:none}
+  table.calls tbody tr.call-row td.id::before{content:"Call \00b7  tap for receipt";width:auto;font-weight:600;font-family:var(--sans);color:var(--accent)}
+  table.calls tbody tr.call-row.open td.id::before{content:"Call \00b7  tap to close"}
+  table.calls tr.detail{padding:0;border-top:0;margin-top:-12px}
+  table.calls tr.detail > td{display:block;text-align:left;padding:0}
+  table.calls tr.detail > td::before{content:none}
+  .rc{padding:14px 10px 16px;position:static;width:auto}
+  .lane,.axis{grid-template-columns:70px 1fr 52px;gap:8px}
+  .presets .chip{flex:1 1 auto}
   details.cols dl{grid-template-columns:1fr}
   details.cols dd{margin-bottom:6px}
 }
@@ -344,8 +438,8 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
 
       <div class="result" aria-live="polite">
         <div class="bigs">
-          <div class="big"><span class="k">Advertised rate<small>Agent usage + telephony</small></span><span class="v" id="r-base">$0.125<span class="u">/min</span></span></div>
-          <div class="big eff"><span class="k">Effective rate<small id="r-eff-sub">After prompt scaling</small></span><span class="v" id="r-eff">$0.125<span class="u">/min</span></span></div>
+          <div class="big"><span class="k">Advertised rate<small>Agent usage + telephony</small></span><span class="v"><span id="r-base">$0.125</span><span class="u">/min</span></span></div>
+          <div class="big eff"><span class="k">Effective rate<small id="r-eff-sub">After prompt scaling</small></span><span class="v"><span id="r-eff">$0.125</span><span class="u">/min</span></span></div>
           <div class="big pct"><span class="k">Above advertised</span><span class="v" id="r-pct">0.0%</span></div>
         </div>
         <table class="mini" id="r-break" aria-label="Per-minute breakdown"></table>
@@ -361,13 +455,18 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
   <div class="wrap">
     <p class="kicker">03 &middot; Call log analyzer</p>
     <h2>What did each call really cost?</h2>
-    <p class="lede">Paste a call log or upload a CSV. Every call is billed with the rules listed below, using the setup from the configurator. The sample has 20 calls: normal conversations, short calls, voicemails and transfers.</p>
+    <p class="lede">Pick a sample scenario, paste a call log or upload a CSV. Every call is billed with the rules listed below, using the setup from the configurator. Click any call to see exactly where its cost came from.</p>
 
+    <div class="presets" role="group" aria-label="Sample scenarios" id="presets"></div>
+    <p class="preset-note" id="preset-note"></p>
     <div class="toolbar">
       <span class="badge" id="data-badge">Sample data</span>
       <label class="btn file-label">Upload CSV<input type="file" id="file" accept=".csv,text/csv"></label>
-      <button type="button" id="reset">Restore sample</button>
       <button type="button" class="primary" id="run">Recalculate</button>
+      <span class="spacer"></span>
+      <button type="button" id="export">Download breakdown CSV</button>
+      <button type="button" id="share">Copy share link</button>
+      <span class="toast" id="toast" role="status" aria-live="polite"></span>
     </div>
     <label for="csv" class="small" style="display:block;margin-bottom:6px">Call log (CSV, one call per row)</label>
     <textarea id="csv" spellcheck="false" aria-describedby="csv-errors"></textarea>
@@ -387,7 +486,45 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
       </dl>
     </details>
 
-    <div class="cards" id="cards" aria-live="polite"></div>
+    <div class="whatif" id="whatif">
+      <div>
+        <p class="wi-title">What if</p>
+        <p class="wi-head">Change two settings and watch the bill move.</p>
+        <p class="small" style="margin:0">Totals, the waterfall and every call below update live. The receipt for each call shows the change too.</p>
+      </div>
+      <div>
+        <div class="field" style="margin-bottom:14px">
+          <label for="cap">Cap prompts at</label>
+          <div class="range-row">
+            <input type="range" id="cap" min="2000" max="10000" step="100" value="10000">
+            <output id="cap-out" for="cap">No cap</output>
+          </div>
+          <p class="hint">Any call with a larger prompt is recalculated at the cap.</p>
+        </div>
+        <div class="field" style="margin:0">
+          <label class="switch" for="vmhang">
+            <input type="checkbox" id="vmhang" role="switch">
+            <span class="track" aria-hidden="true"></span>
+            <span>Hang up if reaching voicemail</span>
+          </label>
+          <p class="hint">Best case: voicemail calls drop to $0. Real detection takes a few seconds.</p>
+        </div>
+      </div>
+      <div class="wi-result" aria-live="polite">
+        <div class="wi-row"><span>Bill as logged</span><span id="wi-base">$0.00</span></div>
+        <div class="wi-row"><span>With what-ifs</span><span id="wi-new">$0.00</span></div>
+        <div class="wi-row big"><span>You save</span><span class="save-amt" id="wi-save">$0.00</span></div>
+        <div class="wi-row"><span>Effective rate</span><span id="wi-rate">$0.000/min</span></div>
+        <button type="button" class="wi-reset" id="wi-reset">Reset what-ifs</button>
+      </div>
+    </div>
+
+    <div class="cards" id="cards" aria-live="polite">
+      <div class="card"><div class="k">Total cost</div><div class="v" id="c-total">$0.00</div><div class="s" id="c-total-s"></div></div>
+      <div class="card"><div class="k">Naive expectation</div><div class="v" id="c-naive">$0.00</div><div class="s" id="c-naive-s"></div></div>
+      <div class="card"><div class="k">Effective cost per minute</div><div class="v" id="c-rate">$0.000</div><div class="s" id="c-rate-s"></div></div>
+      <div class="card gap" id="c-gap-card"><div class="k">Gap</div><div class="v" id="c-gap">$0.00</div><div class="s" id="c-gap-s"></div></div>
+    </div>
 
     <div class="wf">
       <h3>From advertised to actual</h3>
@@ -396,7 +533,10 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     </div>
 
     <div class="tablehead">
-      <h3 style="margin:0">Per-call breakdown</h3>
+      <div>
+        <h3 style="margin:0">Per-call breakdown</h3>
+        <span class="small">Click any call to open its receipt.</span>
+      </div>
       <span class="small">Costs to 4 decimals. Retell's invoice rounding is not documented.</span>
     </div>
     <div class="table-wrap">
@@ -506,6 +646,8 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
 <script>
 (function () {
   'use strict';
+  document.documentElement.classList.add('js');
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---------- Pricing data: retellai.com/pricing, pay-as-you-go, Dec 2026 ---------- */
   var P = {
@@ -546,19 +688,22 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     branded: 0.10, batch: 0.005,
     freeSlots: 20, slot: 8, burst: 0.10, number: 2
   };
-  var DOC_THRESHOLD = 4000;   // billing-exceptions docs
+  var DOC_THRESHOLD = 4000;   // billing-exceptions docs and pricing page
   var FORUM_THRESHOLD = 3500; // community reply, May 2026
   var SHORT_MIN = 10;
+  var CAP_MAX = 10000;        // slider max means "no cap"
 
   var DEFAULT_STATE = {
     llm: 'gpt-5.1', tts: 'standard', tel: 'retell-us',
     addons: { kb: false, denoise: false, guard: false, pii: false },
     qa: false, branded: false, batch: false,
-    tokens: 3000, dynamic: true
+    tokens: 3000, dynamic: true,
+    preset: 'mixed', cap: CAP_MAX, vmHang: false
   };
   var state = JSON.parse(JSON.stringify(DEFAULT_STATE));
 
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i][0] === id) return list[i]; return list[0]; }
+  function has(list, id) { for (var i = 0; i < list.length; i++) if (list[i][0] === id) return true; return false; }
 
   /* ---------- Billing engine ---------- */
   function getRates(s) {
@@ -579,12 +724,17 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
   function billCall(row, r, s, threshold) {
     var c = Math.max(0, row.connected || 0);
     var out = {
-      id: row.id, outcome: row.outcome, connected: c, tokens: row.tokens,
+      id: row.id, outcome: row.outcome, connected: c, tokens: row.tokens, dynamic: row.dynamic, outbound: row.outbound,
+      agentActive: 0, minSec: 0, minApplied: false, factor: 1, post: 0,
       billedAgent: 0, transferAgentSec: 0, telSec: 0,
-      agentCost: 0, telCost: 0, addonCost: 0, total: 0,
-      tags: [], parts: { adv: 0, other: 0, short: 0, prompt: 0, postTel: 0, overlap: 0, perCall: 0 }
+      agentCost: 0, telCost: 0, addonCost: 0, perCall: 0, total: 0,
+      tags: [], whatIf: row.whatIf || [], skipped: false,
+      parts: { adv: 0, other: 0, short: 0, prompt: 0, postTel: 0, overlap: 0, perCall: 0 }
     };
+    out.whatIf.forEach(function (w) { out.tags.push([w, 'info']); });
+    if (row.vmHung) { out.skipped = true; return out; }
     if (c === 0 || row.outcome === 'failed') {
+      out.skipped = true;
       out.tags.push(['Failed call: not billed', 'info']);
       return out;
     }
@@ -603,6 +753,12 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     if (row.outbound && s.branded) { perCall += P.branded; out.tags.push(['Branded call +$0.10', 'up']); }
     if (row.outbound && s.batch) { perCall += P.batch; out.tags.push(['Batch dial +$0.005', 'up']); }
 
+    out.agentActive = agentActive;
+    out.minSec = minSec;
+    out.minApplied = minApplied;
+    out.factor = row.tokens > threshold ? row.tokens / threshold : 1;
+    out.post = post;
+    out.perCall = perCall;
     out.billedAgent = billed;
     out.transferAgentSec = tAgent;
     out.telSec = telSec;
@@ -642,10 +798,29 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     });
     var qaCost = s.qa ? Math.max(0, t.connected / 60 - P.qaFreeMin) * P.qaRate : 0;
     t.addon += qaCost; t.total += qaCost; wf.addons += qaCost;
-    var naive = wf.adv;
-    return { rates: r, calls: calls, totals: t, wf: wf, qaCost: qaCost, naive: naive,
+    return { rates: r, calls: calls, totals: t, wf: wf, qaCost: qaCost, naive: wf.adv,
       perMin: t.connected > 0 ? t.total / (t.connected / 60) : 0,
       advRate: r.agent + r.tel };
+  }
+
+  /* ---------- What-if ---------- */
+  function whatIfOn(s) { return s.cap < CAP_MAX || s.vmHang; }
+  function applyWhatIf(rows, s) {
+    return rows.map(function (row) {
+      var n = {}, k;
+      for (k in row) n[k] = row[k];
+      n.whatIf = [];
+      if (s.cap < CAP_MAX && n.tokens > s.cap) {
+        n.whatIf.push('What-if: prompt capped at ' + int(s.cap) + ' (was ' + int(n.tokens) + ')');
+        n.tokens = s.cap;
+      }
+      if (s.vmHang && n.outcome === 'voicemail' && n.connected > 0) {
+        n.whatIf.push('What-if: hung up on voicemail (was ' + int(n.connected) + ' s)');
+        n.connected = 0;
+        n.vmHung = true;
+      }
+      return n;
+    });
   }
 
   /* ---------- Formatting ---------- */
@@ -654,6 +829,7 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     var s = v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
     return (neg ? '−' : '') + '$' + s;
   }
+  function signed(x, d) { return (x >= 0 ? '+' : '') + usd(x, d); }
   function rateStr(x) {
     var s = x.toFixed(4).replace(/0+$/, '');
     if (s.split('.')[1].length < 2) s = x.toFixed(2);
@@ -664,9 +840,35 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
   function esc(s) { return String(s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function plural(n, one, many) { return n === 1 ? one : many; }
 
-  /* ---------- CSV ---------- */
+  /* ---------- Animated numbers ---------- */
+  function tween(el, to, fmt) {
+    if (!el) return;
+    el._fmt = fmt;
+    var from = el._v == null ? to : el._v;
+    el._v = to;
+    if (REDUCED || !el._live || Math.abs(from - to) < 1e-9) { el.textContent = fmt(to); return; }
+    if (el._raf) cancelAnimationFrame(el._raf);
+    var start = null, dur = 650;
+    function step(now) {
+      if (start === null) start = now;
+      var t = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - t, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (t < 1) el._raf = requestAnimationFrame(step);
+    }
+    el._raf = requestAnimationFrame(step);
+  }
+  function goLive(els, countUp) {
+    els.forEach(function (el) {
+      if (!el || el._live) return;
+      el._live = true;
+      if (countUp && el._fmt && el._v != null) { var target = el._v; el._v = 0; tween(el, target, el._fmt); }
+    });
+  }
+
+  /* ---------- Sample call logs ---------- */
+  var HEADER = 'call_id,connected_seconds,prompt_tokens,dynamic_opening,outcome,agent_seconds_before_transfer,post_transfer_seconds,transfer_agent_seconds,outbound';
   var SAMPLE = [
-    'call_id,connected_seconds,prompt_tokens,dynamic_opening,outcome,agent_seconds_before_transfer,post_transfer_seconds,transfer_agent_seconds,outbound',
+    HEADER,
     'C-1001,184,3200,yes,completed,0,0,0,no',
     'C-1002,247,5400,yes,completed,0,0,0,no',
     'C-1003,7,3100,yes,completed,0,0,0,yes',
@@ -689,6 +891,56 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     'C-1020,8,3500,no,completed,0,0,0,yes'
   ].join('\n');
 
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function genLog(seed, n, prefix, make) {
+    var rnd = mulberry32(seed);
+    var ri = function (a, b) { return Math.round(a + rnd() * (b - a)); };
+    var tok = function (a, b) { return Math.round(ri(a, b) / 100) * 100; };
+    var lines = [HEADER];
+    for (var i = 0; i < n; i++) {
+      var x = make(rnd(), ri, tok);
+      lines.push([prefix + (i + 1), x[0], x[1], x[2] ? 'yes' : 'no', x[3], x[4] || 0, x[5] || 0, x[6] || 0, x[7] ? 'yes' : 'no'].join(','));
+    }
+    return lines.join('\n');
+  }
+
+  var PRESETS = [
+    { key: 'mixed', name: 'Mixed sample', csv: SAMPLE,
+      note: '20 calls: normal conversations, short calls, voicemails, and cold and warm transfers.' },
+    { key: 'outbound', name: 'Outbound campaign',
+      csv: genLog(7, 24, 'O-', function (p, ri, tok) {
+        var t = tok(2800, 4400);
+        if (p < 0.35) return [ri(3, 9), t, true, 'completed', 0, 0, 0, true];
+        if (p < 0.6) return [ri(18, 48), t, true, 'voicemail', 0, 0, 0, true];
+        return [ri(45, 210), t, true, 'completed', 0, 0, 0, true];
+      }),
+      note: 'A dialer campaign where many calls end in seconds or reach voicemail. Turn on Branded call or Batch call in the configurator to add the per-call fees.' },
+    { key: 'support', name: 'Support agent, big knowledge base',
+      csv: genLog(11, 16, 'S-', function (p, ri, tok) {
+        var t = tok(4600, 9200);
+        if (p < 0.2) { var a = ri(120, 300); return [a, t, true, 'cold_transfer', a, ri(240, 900), 0, false]; }
+        return [ri(150, 480), t, true, 'completed', 0, 0, 0, false];
+      }),
+      note: 'Long inbound calls that pull knowledge base content into every turn, so most prompts pass 4,000 tokens.' },
+    { key: 'transfers', name: 'Transfer-heavy line',
+      csv: genLog(23, 16, 'T-', function (p, ri, tok) {
+        var t = tok(3000, 5200);
+        if (p < 0.4) { var a = ri(45, 150); return [a, t, true, 'cold_transfer', a, ri(180, 1200), 0, false]; }
+        if (p < 0.75) { var b = ri(90, 240); return [b, t, true, 'warm_transfer', b, ri(240, 1500), ri(25, 80), false]; }
+        return [ri(120, 300), t, true, 'completed', 0, 0, 0, false];
+      }),
+      note: 'A front-desk agent that hands most callers to a person. Telephony keeps running after the handoff.' }
+  ];
+  function presetBy(key) { for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].key === key) return PRESETS[i]; return null; }
+
+  /* ---------- CSV ---------- */
   var COLS = ['call_id', 'connected_seconds', 'prompt_tokens', 'dynamic_opening', 'outcome',
     'agent_seconds_before_transfer', 'post_transfer_seconds', 'transfer_agent_seconds', 'outbound'];
   var OUTCOMES = ['completed', 'voicemail', 'cold_transfer', 'warm_transfer', 'failed'];
@@ -740,14 +992,14 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
   var $ = function (id) { return document.getElementById(id); };
 
   function buildControls() {
-    function fill(sel, list, cur) {
+    function fill(sel, list) {
       sel.innerHTML = list.map(function (o) {
-        return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + ' · ' + rateStr(o[2]) + '/min</option>';
+        return '<option value="' + o[0] + '">' + esc(o[1]) + ' · ' + rateStr(o[2]) + '/min</option>';
       }).join('');
     }
-    fill($('llm'), P.llm, state.llm);
-    fill($('tts'), P.tts, state.tts);
-    fill($('tel'), P.tel, state.tel);
+    fill($('llm'), P.llm);
+    fill($('tts'), P.tts);
+    fill($('tel'), P.tel);
     $('addons-min').innerHTML = P.addonsMin.map(function (a) {
       return '<label class="check"><input type="checkbox" data-addon="' + a[0] + '"><span>' + esc(a[1]) + ' <span class="r">+' + rateStr(a[2]) + '/min</span></span></label>';
     }).join('');
@@ -755,12 +1007,54 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
       '<label class="check"><input type="checkbox" data-flag="branded"><span>Branded call <span class="r">+$0.10 per outbound call</span></span></label>' +
       '<label class="check"><input type="checkbox" data-flag="batch"><span>Batch call <span class="r">+$0.005 per dial</span></span></label>' +
       '<label class="check"><input type="checkbox" data-flag="qa"><span>AI QA <span class="r">100 min free, then $0.10/min</span></span></label>';
+    $('presets').innerHTML = PRESETS.map(function (p) {
+      return '<button type="button" class="chip" data-preset="' + p.key + '" aria-pressed="false">' + esc(p.name) + '</button>';
+    }).join('');
 
     ['llm', 'tts', 'tel'].forEach(function (k) { $(k).addEventListener('change', function (e) { state[k] = e.target.value; update(); }); });
     $('addons-min').addEventListener('change', function (e) { var k = e.target.getAttribute('data-addon'); if (k) { state.addons[k] = e.target.checked; update(); } });
     $('addons-call').addEventListener('change', function (e) { var k = e.target.getAttribute('data-flag'); if (k) { state[k] = e.target.checked; update(); } });
-    $('tokens').addEventListener('input', function (e) { state.tokens = +e.target.value; renderConfig(); });
-    $('dynamic').addEventListener('change', function (e) { state.dynamic = e.target.checked; renderConfig(); });
+    $('tokens').addEventListener('input', function (e) { state.tokens = +e.target.value; renderConfig(); writeHash(); });
+    $('dynamic').addEventListener('change', function (e) { state.dynamic = e.target.checked; renderConfig(); writeHash(); });
+    $('cap').addEventListener('input', function (e) { state.cap = +e.target.value; renderCapLabel(); runAnalyzer(); writeHash(); });
+    $('vmhang').addEventListener('change', function (e) { state.vmHang = e.target.checked; runAnalyzer(); writeHash(); });
+    $('wi-reset').addEventListener('click', function () { state.cap = CAP_MAX; state.vmHang = false; syncControls(); runAnalyzer(); writeHash(); });
+    $('presets').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-preset]');
+      if (!b) return;
+      loadPreset(b.getAttribute('data-preset'));
+    });
+  }
+
+  function syncControls() {
+    $('llm').value = state.llm; $('tts').value = state.tts; $('tel').value = state.tel;
+    [].forEach.call(document.querySelectorAll('[data-addon]'), function (el) { el.checked = !!state.addons[el.getAttribute('data-addon')]; });
+    [].forEach.call(document.querySelectorAll('[data-flag]'), function (el) { el.checked = !!state[el.getAttribute('data-flag')]; });
+    $('tokens').value = state.tokens; $('dynamic').checked = state.dynamic;
+    $('cap').value = state.cap; $('vmhang').checked = state.vmHang;
+    renderCapLabel();
+  }
+  function renderCapLabel() { $('cap-out').textContent = state.cap >= CAP_MAX ? 'No cap' : int(state.cap) + ' tokens'; }
+
+  function loadPreset(key) {
+    var p = presetBy(key);
+    if (!p) return;
+    state.preset = key;
+    $('csv').value = p.csv;
+    openIds = {};
+    markPreset();
+    runAnalyzer();
+    writeHash();
+  }
+  function markPreset() {
+    var p = presetBy(state.preset);
+    [].forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
+      b.setAttribute('aria-pressed', String(!!p && b.getAttribute('data-preset') === p.key));
+    });
+    var badge = $('data-badge');
+    badge.textContent = p ? 'Sample data' : 'Your data';
+    badge.className = 'badge' + (p ? '' : ' user');
+    $('preset-note').textContent = p ? 'Sample: ' + p.note : 'Your own call log. It stays in this browser and is never uploaded anywhere.';
   }
 
   function renderConfig() {
@@ -772,14 +1066,14 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     var diff = base > 0 ? eff / base - 1 : 0;
 
     $('tokens-out').textContent = int(state.tokens) + ' tokens';
-    $('r-base').innerHTML = usd(base, 3) + '<span class="u">/min</span>';
-    $('r-eff').innerHTML = usd(eff, 3) + '<span class="u">/min</span>';
+    tween($('r-base'), base, function (v) { return usd(v, 3); });
+    tween($('r-eff'), eff, function (v) { return usd(v, 3); });
     $('r-eff-sub').textContent = factor > 1 ? 'Agent time x' + trimNum(factor, 3) + ' (' + int(state.tokens) + ' tokens)' : 'No scaling at ' + int(state.tokens) + ' tokens';
     var pe = $('r-pct');
-    pe.textContent = (diff > 0.00005 ? '+' : '') + pct(diff);
     pe.className = 'v' + (diff > 0.00005 ? ' up' : '');
+    tween(pe, diff, function (v) { return (v > 0.00005 ? '+' : '') + pct(v); });
 
-    var llm = find(P.llm, state.llm), tts = find(P.tts, state.tts), tel = find(P.tel, state.tel);
+    var llm = find(P.llm, state.llm), tts = find(P.tts, state.tts);
     var rows = [
       ['Voice infra', P.infra], ['LLM: ' + llm[1], llm[2]], ['TTS', tts[2]], ['Per-minute add-ons', r.addon], ['Telephony', r.tel]
     ];
@@ -789,7 +1083,6 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     html += '<tr class="tot"><td>Effective per connected minute</td><td class="n">' + usd(eff, 4) + '</td></tr>';
     $('r-break').innerHTML = html;
 
-    // Short-call check: a 6 s call
     var sc = 6, scAgent = state.dynamic ? SHORT_MIN : sc;
     var scBilled = scaleSeconds(scAgent, state.tokens, DOC_THRESHOLD);
     var scCost = r.agent * scBilled / 60 + r.tel * sc / 60;
@@ -809,67 +1102,154 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
   }
 
   var current = null;
+  var openIds = {};
+  var justOpened = null;
+
   function runAnalyzer() {
     var parsed = parseCSV($('csv').value);
     $('csv-errors').textContent = parsed.errors.join(' ');
-    var a = analyze(parsed.rows, state, DOC_THRESHOLD);
-    current = { rows: parsed.rows, a: a };
+    var base = analyze(parsed.rows, state, DOC_THRESHOLD);
+    var on = whatIfOn(state);
+    var a = on ? analyze(applyWhatIf(parsed.rows, state), state, DOC_THRESHOLD) : base;
+    current = { rows: parsed.rows, a: a, base: base };
+    renderWhatIf(base, a, on);
     renderCards(a);
     renderWaterfall(a);
     renderTable(a);
-    renderSavings(parsed.rows, a);
-    renderThreshold(parsed.rows, a);
+    renderSavings(a);
+    renderThreshold(parsed.rows, base);
+  }
+
+  function renderWhatIf(base, a, on) {
+    $('whatif').classList.toggle('active', on);
+    var m = function (v) { return usd(v, 2); };
+    tween($('wi-base'), base.totals.total, m);
+    tween($('wi-new'), a.totals.total, m);
+    tween($('wi-save'), base.totals.total - a.totals.total, function (v) {
+      var p = base.totals.total > 0 ? v / base.totals.total : 0;
+      return usd(v, 2) + ' (' + pct(p) + ')';
+    });
+    tween($('wi-rate'), a.perMin, function (v) { return usd(v, 3) + '/min'; });
   }
 
   function renderCards(a) {
     var t = a.totals, gap = t.total - a.naive, gp = a.naive > 0 ? gap / a.naive : 0;
     var mins = t.connected / 60;
-    $('cards').innerHTML =
-      '<div class="card"><div class="k">Total cost</div><div class="v">' + usd(t.total, 2) + '</div><div class="s">' + a.calls.length + ' calls, ' + mins.toFixed(1) + ' connected min</div></div>' +
-      '<div class="card"><div class="k">Naive expectation</div><div class="v">' + usd(a.naive, 2) + '</div><div class="s">' + usd(a.advRate, 3) + '/min advertised x ' + mins.toFixed(1) + ' min</div></div>' +
-      '<div class="card"><div class="k">Effective cost per minute</div><div class="v">' + usd(a.perMin, 3) + '</div><div class="s">vs ' + usd(a.advRate, 3) + ' advertised</div></div>' +
-      '<div class="card gap' + (gap < 0 ? ' down' : '') + '"><div class="k">Gap</div><div class="v">' + (gap >= 0 ? '+' : '') + usd(gap, 2) + '</div><div class="s">' + (gap >= 0 ? '+' : '') + pct(gp) + ' above the naive expectation</div></div>';
+    tween($('c-total'), t.total, function (v) { return usd(v, 2); });
+    $('c-total-s').textContent = a.calls.length + ' calls, ' + mins.toFixed(1) + ' connected min';
+    tween($('c-naive'), a.naive, function (v) { return usd(v, 2); });
+    $('c-naive-s').textContent = usd(a.advRate, 3) + '/min advertised x ' + mins.toFixed(1) + ' min';
+    tween($('c-rate'), a.perMin, function (v) { return usd(v, 3); });
+    $('c-rate-s').textContent = 'vs ' + usd(a.advRate, 3) + ' advertised';
+    $('c-gap-card').className = 'card gap' + (gap < 0 ? ' down' : '');
+    tween($('c-gap'), gap, function (v) { return signed(v, 2); });
+    $('c-gap-s').textContent = (gap >= 0 ? '+' : '') + pct(gp) + ' above the naive expectation';
   }
 
+  var WF_STEPS = [
+    { key: 'adv', label: 'Advertised cost', total: true },
+    { key: 'prompt', label: '+ Prompt scaling', sub: 'Prompts over 4,000 tokens' },
+    { key: 'short', label: '+ Short-call minimums', sub: 'Under 10 s, AI speaks first' },
+    { key: 'postTel', label: '+ Post-transfer telephony', sub: 'Line time after the agent leaves' },
+    { key: 'overlap', label: '+ Warm-transfer overlap', sub: 'Transfer agent billed alongside' },
+    { key: 'addons', label: '+ Add-ons', sub: 'Per-call fees and AI QA' },
+    { key: 'other', label: 'Agent time adjustment', sub: 'Transfer rows where agent time differs from connected time' },
+    { key: 'total', label: 'Actual total', sub: 'What the invoice shows', total: true }
+  ];
+  function buildWaterfall() {
+    $('wf').innerHTML = WF_STEPS.map(function (s, i) {
+      return '<div class="wf-row' + (s.total ? ' total' : '') + '" id="wf-' + s.key + '" style="--i:' + i + '">' +
+        '<div class="wf-label">' + esc(s.label) + '<small id="wfs-' + s.key + '">' + esc(s.sub || '') + '</small></div>' +
+        '<div class="wf-track" aria-hidden="true"><div class="wf-bar" id="wfb-' + s.key + '"></div></div>' +
+        '<div class="wf-amt" id="wfa-' + s.key + '">$0.00</div></div>';
+    }).join('');
+  }
   function renderWaterfall(a) {
     var w = a.wf;
-    var steps = [
-      { label: 'Advertised cost', sub: usd(a.advRate, 3) + '/min x connected minutes', v: w.adv, total: true },
-      { label: '+ Prompt scaling', sub: 'Prompts over 4,000 tokens', v: w.prompt },
-      { label: '+ Short-call minimums', sub: 'Under 10 s, AI speaks first', v: w.short },
-      { label: '+ Post-transfer telephony', sub: 'Line time after the agent leaves', v: w.postTel },
-      { label: '+ Warm-transfer overlap', sub: 'Transfer agent billed alongside', v: w.overlap },
-      { label: '+ Add-ons', sub: 'Per-call fees and AI QA', v: w.addons }
-    ];
-    if (Math.abs(w.other) > 0.00005) steps.push({ label: 'Agent time adjustment', sub: 'Transfer rows where agent time differs from connected time', v: w.other });
-    steps.push({ label: 'Actual total', sub: 'What the invoice shows', v: a.totals.total, total: true });
-
-    var run = 0, max = 0;
-    steps.forEach(function (s) {
-      if (s.total) { s.start = 0; s.end = s.v; run = s.v; }
-      else { s.start = run; s.end = run + s.v; run = s.end; }
-      max = Math.max(max, s.start, s.end);
+    var vals = { adv: w.adv, prompt: w.prompt, short: w.short, postTel: w.postTel, overlap: w.overlap, addons: w.addons, other: w.other, total: a.totals.total };
+    $('wfs-adv').textContent = usd(a.advRate, 3) + '/min x connected minutes';
+    var run = 0, max = 0, geo = {};
+    WF_STEPS.forEach(function (s) {
+      var v = vals[s.key], g;
+      if (s.total) { g = { start: 0, end: v }; run = v; }
+      else { g = { start: run, end: run + v }; run = g.end; }
+      geo[s.key] = g;
+      max = Math.max(max, g.start, g.end);
     });
     if (max <= 0) max = 1;
-    $('wf').innerHTML = steps.map(function (s) {
-      var lo = Math.min(s.start, s.end), hi = Math.max(s.start, s.end);
-      var zero = !s.total && Math.abs(s.v) < 0.000005;
-      var cls = s.total ? 'total' : zero ? 'zero' : s.v > 0 ? 'up' : 'down';
-      var amt = s.total ? usd(s.v, 2) : (s.v >= 0 ? '+' : '') + usd(s.v, 2);
-      return '<div class="wf-row' + (s.total ? ' total' : '') + '">' +
-        '<div class="wf-label">' + esc(s.label) + '<small>' + esc(s.sub) + '</small></div>' +
-        '<div class="wf-track" aria-hidden="true"><div class="wf-bar ' + cls + '" style="left:' + (lo / max * 100).toFixed(3) + '%;width:' + ((hi - lo) / max * 100).toFixed(3) + '%"></div></div>' +
-        '<div class="wf-amt ' + (cls === 'up' || cls === 'zero' ? cls : '') + '">' + amt + '</div></div>';
-    }).join('');
+    WF_STEPS.forEach(function (s) {
+      var v = vals[s.key], g = geo[s.key];
+      var row = $('wf-' + s.key);
+      if (s.key === 'other') row.classList.toggle('hidden', Math.abs(v) <= 0.00005);
+      var lo = Math.min(g.start, g.end), hi = Math.max(g.start, g.end);
+      var zero = !s.total && Math.abs(v) < 0.000005;
+      var cls = s.total ? 'total' : zero ? 'zero' : v > 0 ? 'up' : 'down';
+      var bar = $('wfb-' + s.key);
+      bar.className = 'wf-bar ' + cls;
+      bar.style.left = (lo / max * 100).toFixed(3) + '%';
+      bar.style.width = ((hi - lo) / max * 100).toFixed(3) + '%';
+      var amt = $('wfa-' + s.key);
+      amt.className = 'wf-amt ' + (cls === 'up' || cls === 'zero' ? cls : '');
+      tween(amt, v, s.total ? function (x) { return usd(x, 2); } : function (x) { return signed(x, 2); });
+    });
   }
 
   var OUTCOME_LABEL = { completed: 'Completed', voicemail: 'Voicemail', cold_transfer: 'Cold transfer', warm_transfer: 'Warm transfer', failed: 'Failed' };
 
+  function receipt(c, a, animate) {
+    var r = a.rates;
+    var head = '<div class="rc' + (animate ? '' : ' still') + '">';
+    if (c.skipped) {
+      return head + '<div><h4>Not billed</h4><p class="small" style="margin:0">' +
+        (c.whatIf.length ? 'In this what-if the agent hangs up as soon as voicemail answers, so the call costs nothing.' : 'The call never connected. Failed calls are not billed.') +
+        '</p></div><div></div></div>';
+    }
+    var agentTotal = c.billedAgent + c.transferAgentSec;
+    var max = Math.max(agentTotal, c.telSec, 1);
+    function seg(cls, sec, d) { return sec > 0 ? '<span class="seg ' + cls + '" style="width:' + (sec / max * 100).toFixed(3) + '%;--d:' + d + '" title="' + sec + ' s"></span>' : ''; }
+    var lanes =
+      '<div class="lane"><span class="ln">Agent usage</span><span class="lt">' +
+        seg('agent', c.agentActive, 0) + seg('min', c.minSec - c.agentActive, 1) + seg('prompt', c.billedAgent - c.minSec, 2) + seg('overlap', c.transferAgentSec, 3) +
+      '</span><span class="lv">' + int(agentTotal) + ' s</span></div>' +
+      '<div class="lane"><span class="ln">Telephony</span><span class="lt">' +
+        seg('tel', c.connected, 0) + seg('post', c.post, 1) +
+      '</span><span class="lv">' + int(c.telSec) + ' s</span></div>' +
+      '<div class="axis"><span></span><span class="ax"><span>0 s</span><span>' + int(max) + ' s</span></span><span></span></div>';
+    var legend = '<div class="legend">' +
+      '<span><i style="background:var(--accent)"></i>Agent on the line</span>' +
+      (c.minSec > c.agentActive ? '<span><i class="seg min" style="animation:none"></i>10 s minimum</span>' : '') +
+      (c.billedAgent > c.minSec ? '<span><i style="background:var(--warn)"></i>Prompt scaling</span>' : '') +
+      (c.transferAgentSec ? '<span><i style="background:#9b2a1a"></i>Transfer agent overlap</span>' : '') +
+      '<span><i style="background:#4a4a48"></i>Connected line</span>' +
+      (c.post ? '<span><i class="seg post" style="animation:none"></i>After the agent left</span>' : '') +
+      '</div>';
+
+    var li = [];
+    function line(text, amt, cls) { li.push('<li' + (cls ? ' class="' + cls + '"' : '') + '><span>' + text + '</span><span>' + amt + '</span></li>'); }
+    line('Agent on the line ' + int(c.agentActive) + ' s at ' + rateStr(r.agent) + '/min', usd(r.agent * c.agentActive / 60, 4));
+    if (c.minApplied) line('Call lasted ' + c.agentActive + ' s and the AI spoke first, so it bills the 10 s minimum (+' + (c.minSec - c.agentActive) + ' s)', '+' + usd(c.parts.short, 4), 'up');
+    else if (c.agentActive < SHORT_MIN && !c.dynamic) line('Under 10 s, but the caller spoke first, so no minimum applies', usd(0, 4));
+    if (c.factor > 1) line('Prompt of ' + int(c.tokens) + ' tokens is x' + trimNum(c.factor, 3) + ' the 4,000 limit, so ' + int(c.minSec) + ' s bills as ' + int(c.billedAgent) + ' s (+' + int(c.billedAgent - c.minSec) + ' s, rounded up)', '+' + usd(c.parts.prompt, 4), 'up');
+    if (c.transferAgentSec) line('Transfer agent active alongside for ' + int(c.transferAgentSec) + ' s, billed separately', '+' + usd(c.parts.overlap, 4), 'up');
+    line('Telephony on ' + int(c.connected) + ' connected s at ' + rateStr(r.tel) + '/min', usd(r.tel * c.connected / 60, 4));
+    if (c.post) line('Line stayed open ' + int(c.post) + ' s after the agent left (telephony only)', '+' + usd(c.parts.postTel, 4), 'up');
+    if (c.perCall) line('Per-call fees (outbound)', '+' + usd(c.perCall, 4), 'up');
+    line('Total for this call', usd(c.total, 4), 'tot');
+    var note = [];
+    if (c.outcome === 'voicemail') note.push('Voicemail is billed only while the agent is on the line.');
+    if (c.connected > 0) note.push('That is ' + usd(c.total / (c.connected / 60), 3) + ' per connected minute, against ' + usd(a.advRate, 3) + ' advertised.');
+    return head +
+      '<div><h4>Where the seconds went</h4>' + lanes + legend + '</div>' +
+      '<div><h4>Why it costs ' + usd(c.total, 4) + '</h4><ul class="why">' + li.join('') + '</ul><p class="per">' + note.join(' ') + '</p></div>' +
+      '</div>';
+  }
+
   function renderTable(a) {
-    var body = a.calls.map(function (c) {
+    var body = a.calls.map(function (c, i) {
+      var open = !!openIds[c.id];
       var billed = c.transferAgentSec ? int(c.billedAgent) + ' + ' + int(c.transferAgentSec) : int(c.billedAgent);
       var tags = c.tags.length ? c.tags.map(function (t) { return '<span class="tag ' + t[1] + '">' + esc(t[0]) + '</span>'; }).join('') : '<span class="muted">None</span>';
-      return '<tr>' +
+      var tr = '<tr class="call-row' + (open ? ' open' : '') + '" data-id="' + esc(c.id) + '" tabindex="0" aria-expanded="' + open + '">' +
         '<td class="id" data-label="Call">' + esc(c.id) + '</td>' +
         '<td data-label="Outcome">' + (OUTCOME_LABEL[c.outcome] || esc(c.outcome)) + '</td>' +
         '<td class="n" data-label="Connected s">' + int(c.connected) + '</td>' +
@@ -879,7 +1259,10 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
         '<td class="n" data-label="Add-ons">' + usd(c.addonCost, 4) + '</td>' +
         '<td class="n" data-label="Total"><b>' + usd(c.total, 4) + '</b></td>' +
         '<td class="tagcell" data-label="Rules applied"><div class="tags">' + tags + '</div></td></tr>';
+      if (open) tr += '<tr class="detail"><td colspan="9">' + receipt(c, a, justOpened === c.id) + '</td></tr>';
+      return tr;
     }).join('');
+    justOpened = null;
     $('calls').querySelector('tbody').innerHTML = body || '<tr><td colspan="9" class="muted">No valid calls to show.</td></tr>';
     var t = a.totals;
     var qa = a.qaCost > 0 ? ' (incl. AI QA ' + usd(a.qaCost, 2) + ')' : '';
@@ -893,18 +1276,25 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
       '<td class="n" data-label="Total">' + usd(t.total, 4) + '</td><td class="blank"></td></tr>';
   }
 
-  function renderSavings(rows, a) {
+  function toggleRow(tr) {
+    var id = tr.getAttribute('data-id');
+    if (openIds[id]) delete openIds[id];
+    else { openIds[id] = true; justOpened = id; }
+    renderTable(current.a);
+    var again = $('calls').querySelector('tr.call-row[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (again) again.focus({ preventScroll: true });
+  }
+
+  function renderSavings(a) {
     var cards = [];
-    // Prompt
     var longCalls = a.calls.filter(function (c) { return c.parts.prompt > 0; });
     if (longCalls.length) {
       var save = longCalls.reduce(function (s, c) { return s + c.parts.prompt; }, 0);
       var share = a.totals.total > 0 ? save / a.totals.total : 0;
       cards.push('<div class="save"><h3>Trim long prompts</h3><div class="fig">' + usd(save, 2) + '</div>' +
         '<p>' + longCalls.length + ' ' + plural(longCalls.length, 'call', 'calls') + ' had prompts over 4,000 tokens. Trimming them to 4,000 would save ' + usd(save, 2) + ' (' + pct(share) + ').</p>' +
-        '<p class="src">Global prompt, function descriptions, node prompts, transcript, tool results and retrieved knowledge base content all count toward the total.</p></div>');
+        '<p class="src">Global prompt, function descriptions, node prompts, transcript, tool results and retrieved knowledge base content all count toward the total. Try the prompt cap above.</p></div>');
     }
-    // Voicemail
     var vm = a.calls.filter(function (c) { return c.outcome === 'voicemail' && c.total > 0; });
     if (vm.length) {
       var vmCost = vm.reduce(function (s, c) { return s + c.total; }, 0);
@@ -912,7 +1302,6 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
         '<p>' + vm.length + ' ' + plural(vm.length, 'call', 'calls') + ' reached voicemail. Turning on "Hang up if reaching voicemail" could save up to ' + usd(vmCost, 2) + '.</p>' +
         '<p class="src">Voicemail is billed for the time the AI agent is active on the line, so a shorter stay costs less.</p></div>');
     }
-    // Concurrency
     var be = P.slot / P.burst;
     cards.push('<div class="save"><h3>Buy a slot, not burst</h3><div class="fig">' + int(be) + ' min</div>' +
       '<p>An extra concurrency slot costs $8/month; burst costs $0.10/min. Above ' + int(be) + ' burst minutes a month, a slot is cheaper.</p>' +
@@ -928,12 +1317,107 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     $('threshold-calc').innerHTML = 'On the call log above: at 4,000 tokens, ' + n4 + ' ' + plural(n4, 'call is', 'calls are') + ' scaled. With the 3,500 threshold and formula from that reply (tokens / 3,500), ' + n + ' ' + plural(n, 'call', 'calls') + ' would be scaled and the bill would be ' + usd(extra, 2) + ' higher (' + usd(alt.totals.total, 2) + ' vs ' + usd(a.totals.total, 2) + ').';
   }
 
-  function update() { renderConfig(); runAnalyzer(); }
+  function update() { renderConfig(); runAnalyzer(); writeHash(); }
 
-  function setBadge(sample) {
-    var b = $('data-badge');
-    b.textContent = sample ? 'Sample data' : 'Your data';
-    b.className = 'badge' + (sample ? '' : ' user');
+  /* ---------- Share link ---------- */
+  function hashFor() {
+    var add = [];
+    P.addonsMin.forEach(function (x) { if (state.addons[x[0]]) add.push(x[0]); });
+    ['qa', 'branded', 'batch'].forEach(function (k) { if (state[k]) add.push(k); });
+    var q = ['llm=' + state.llm, 'tts=' + state.tts, 'tel=' + state.tel, 'tok=' + state.tokens, 'dyn=' + (state.dynamic ? 1 : 0)];
+    if (add.length) q.push('add=' + add.join('.'));
+    if (presetBy(state.preset)) q.push('log=' + state.preset);
+    if (state.cap < CAP_MAX) q.push('cap=' + state.cap);
+    if (state.vmHang) q.push('vm=1');
+    return '#' + q.join('&');
+  }
+  function writeHash() {
+    try { history.replaceState(null, '', hashFor()); } catch (e) { /* file:// or sandboxed */ }
+  }
+  function readHash() {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (!h) return;
+    var q = {};
+    h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1)); });
+    if (has(P.llm, q.llm)) state.llm = q.llm;
+    if (has(P.tts, q.tts)) state.tts = q.tts;
+    if (has(P.tel, q.tel)) state.tel = q.tel;
+    var tok = parseInt(q.tok, 10); if (tok >= 1000 && tok <= 10000) state.tokens = Math.round(tok / 100) * 100;
+    if (q.dyn === '0' || q.dyn === '1') state.dynamic = q.dyn === '1';
+    if (q.add) q.add.split('.').forEach(function (k) {
+      if (state.addons.hasOwnProperty(k)) state.addons[k] = true;
+      if (k === 'qa' || k === 'branded' || k === 'batch') state[k] = true;
+    });
+    if (presetBy(q.log)) state.preset = q.log;
+    var cap = parseInt(q.cap, 10); if (cap >= 2000 && cap < CAP_MAX) state.cap = Math.round(cap / 100) * 100;
+    if (q.vm === '1') state.vmHang = true;
+  }
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+  function copyText(text, done) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    else fallback();
+  }
+
+  /* ---------- CSV export ---------- */
+  function csvCell(v) { var s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function exportCSV() {
+    if (!current) return;
+    var a = current.a;
+    var lines = [['call_id', 'outcome', 'connected_seconds', 'billed_agent_seconds', 'transfer_agent_seconds', 'telephony_seconds',
+      'agent_cost', 'telephony_cost', 'addon_cost', 'total_cost', 'rules_applied'].join(',')];
+    a.calls.forEach(function (c) {
+      lines.push([c.id, c.outcome, c.connected, c.billedAgent, c.transferAgentSec, c.telSec,
+        c.agentCost.toFixed(4), c.telCost.toFixed(4), c.addonCost.toFixed(4), c.total.toFixed(4),
+        c.tags.map(function (t) { return t[0]; }).join('; ')].map(csvCell).join(','));
+    });
+    if (a.qaCost > 0) lines.push(['AI_QA', '', '', '', '', '', '', '', a.qaCost.toFixed(4), a.qaCost.toFixed(4), 'AI QA above 100 free minutes'].map(csvCell).join(','));
+    var t = a.totals;
+    lines.push(['TOTAL', '', t.connected, t.billed, '', '', t.agent.toFixed(4), t.tel.toFixed(4), t.addon.toFixed(4), t.total.toFixed(4), ''].join(','));
+    var blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url; link.download = 'retell-bill-breakdown.csv';
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('Downloaded retell-bill-breakdown.csv');
+  }
+
+  /* ---------- Scroll reveal ---------- */
+  function setupReveal() {
+    var wfRows = $('wf');
+    var countEls = ['c-total', 'c-naive', 'c-rate', 'c-gap'].map($);
+    var liveNow = ['r-base', 'r-eff', 'r-pct', 'wi-base', 'wi-new', 'wi-save', 'wi-rate'].map($);
+    goLive(liveNow, false);
+    var amtEls = WF_STEPS.map(function (s) { return $('wfa-' + s.key); });
+    if (REDUCED || !('IntersectionObserver' in window)) {
+      wfRows.classList.add('in');
+      goLive(countEls.concat(amtEls), false);
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        if (en.target === wfRows) { wfRows.classList.add('in'); goLive(amtEls, true); }
+        else goLive(countEls, true);
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.25 });
+    io.observe(wfRows);
+    io.observe($('cards'));
   }
 
   /* ---------- Self-test ---------- */
@@ -943,34 +1427,48 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     var r4 = function (x) { return (Math.round(x * 1e4 + 1e-7) / 1e4).toFixed(4); };
     var results = [];
     function check(name, cond, detail) { results.push({ name: name, pass: !!cond, detail: detail }); }
+    function row(o) { var b = { id: 't', connected: 0, tokens: 3000, dynamic: false, outcome: 'completed', agentBefore: 0, post: 0, transferAgent: 0, outbound: false }; for (var k in o) b[k] = o[k]; return b; }
 
     check('Default agent rate is $0.11/min and telephony $0.015/min', r4(r.agent) === '0.1100' && r4(r.tel) === '0.0150', r.agent + ' / ' + r.tel);
 
-    var c1 = billCall({ id: 't1', connected: 60, tokens: 4800, dynamic: false, outcome: 'completed', agentBefore: 0, post: 0, transferAgent: 0, outbound: false }, r, s, DOC_THRESHOLD);
+    var c1 = billCall(row({ connected: 60, tokens: 4800 }), r, s, DOC_THRESHOLD);
     check('60 s, 4,800 tokens: factor 1.2, 72 s, agent $0.1320, tel $0.0150, total $0.1470',
       4800 / DOC_THRESHOLD === 1.2 && c1.billedAgent === 72 && r4(c1.agentCost) === '0.1320' && r4(c1.telCost) === '0.0150' && r4(c1.total) === '0.1470',
       c1.billedAgent + ' s, ' + r4(c1.agentCost) + ', ' + r4(c1.telCost) + ', ' + r4(c1.total));
 
-    var c2 = billCall({ id: 't2', connected: 6, tokens: 3000, dynamic: true, outcome: 'completed', agentBefore: 0, post: 0, transferAgent: 0, outbound: false }, r, s, DOC_THRESHOLD);
+    var c2 = billCall(row({ connected: 6, dynamic: true }), r, s, DOC_THRESHOLD);
     check('6 s, dynamic on, 3,000 tokens: 10 s, agent $0.0183, tel $0.0015, total $0.0198',
       c2.billedAgent === 10 && r4(c2.agentCost) === '0.0183' && r4(c2.telCost) === '0.0015' && r4(c2.total) === '0.0198',
       c2.billedAgent + ' s, ' + r4(c2.agentCost) + ', ' + r4(c2.telCost) + ', ' + r4(c2.total));
 
-    var c3 = billCall({ id: 't3', connected: 90, tokens: 3000, dynamic: false, outcome: 'cold_transfer', agentBefore: 90, post: 300, transferAgent: 0, outbound: false }, r, s, DOC_THRESHOLD);
+    var c3 = billCall(row({ connected: 90, outcome: 'cold_transfer', agentBefore: 90, post: 300 }), r, s, DOC_THRESHOLD);
     check('Cold transfer 90 s + 300 s: agent $0.1650, telephony 390 s $0.0975, total $0.2625',
       r4(c3.agentCost) === '0.1650' && c3.telSec === 390 && r4(c3.telCost) === '0.0975' && r4(c3.total) === '0.2625',
       r4(c3.agentCost) + ', ' + c3.telSec + ' s ' + r4(c3.telCost) + ', ' + r4(c3.total));
 
-    var c4 = billCall({ id: 't4', connected: 8, tokens: 3000, dynamic: false, outcome: 'completed', agentBefore: 0, post: 0, transferAgent: 0, outbound: false }, r, s, DOC_THRESHOLD);
+    var c4 = billCall(row({ connected: 8 }), r, s, DOC_THRESHOLD);
     check('8 s, dynamic off: billed agent 8 s (no minimum)', c4.billedAgent === 8, c4.billedAgent + ' s');
 
     var be = P.slot / P.burst;
     check('Concurrency break-even $8 / $0.10 = 80 min', Math.round(be * 1e6) / 1e6 === 80, String(be));
 
-    // Waterfall must reconcile to the total on the sample log
-    var a = analyze(parseCSV(SAMPLE).rows, s, DOC_THRESHOLD), w = a.wf;
-    var sum = w.adv + w.other + w.short + w.prompt + w.postTel + w.overlap + w.addons;
-    check('Waterfall steps add up to the actual total', Math.abs(sum - a.totals.total) < 1e-9, sum + ' vs ' + a.totals.total);
+    PRESETS.forEach(function (p) {
+      var parsed = parseCSV(p.csv), a = analyze(parsed.rows, s, DOC_THRESHOLD), w = a.wf;
+      var sum = w.adv + w.other + w.short + w.prompt + w.postTel + w.overlap + w.addons;
+      var perCall = a.calls.every(function (c) {
+        var lines = r.agent * c.agentActive / 60 + c.parts.short + c.parts.prompt + c.parts.overlap + r.tel * c.connected / 60 + c.parts.postTel + c.perCall;
+        return Math.abs(lines - c.total) < 1e-9;
+      });
+      check('"' + p.name + '": parses cleanly, waterfall and every call receipt add up',
+        parsed.errors.length === 0 && parsed.rows.length > 0 && Math.abs(sum - a.totals.total) < 1e-9 && perCall,
+        parsed.rows.length + ' calls, ' + usd(a.totals.total, 4));
+    });
+
+    var mixed = parseCSV(SAMPLE).rows;
+    var capped = analyze(applyWhatIf(mixed, { cap: 4000, vmHang: true }), s, DOC_THRESHOLD);
+    var vmLeft = capped.calls.filter(function (c) { return c.outcome === 'voicemail' && c.total > 0; }).length;
+    check('What-if: cap at 4,000 removes all prompt scaling; voicemail hang-up zeroes voicemail calls',
+      Math.abs(capped.wf.prompt) < 1e-12 && vmLeft === 0, usd(capped.totals.total, 4));
 
     var passed = 0;
     console.group('Retell Bill Explainer: math self-test');
@@ -986,24 +1484,61 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
 
   /* ---------- Init ---------- */
   buildControls();
-  $('csv').value = SAMPLE;
+  buildWaterfall();
+  readHash();
+  syncControls();
+  $('csv').value = (presetBy(state.preset) || PRESETS[0]).csv;
+  markPreset();
+
   var timer = null;
   $('csv').addEventListener('input', function () {
-    setBadge($('csv').value.trim() === SAMPLE.trim());
-    clearTimeout(timer); timer = setTimeout(runAnalyzer, 250);
+    var v = $('csv').value.trim(), match = null;
+    PRESETS.forEach(function (p) { if (p.csv.trim() === v) match = p.key; });
+    state.preset = match || 'custom';
+    markPreset();
+    clearTimeout(timer); timer = setTimeout(function () { runAnalyzer(); writeHash(); }, 250);
   });
   $('run').addEventListener('click', runAnalyzer);
-  $('reset').addEventListener('click', function () { $('csv').value = SAMPLE; setBadge(true); runAnalyzer(); });
   $('file').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0];
     if (!f) return;
     var reader = new FileReader();
-    reader.onload = function () { $('csv').value = String(reader.result || ''); setBadge(false); runAnalyzer(); e.target.value = ''; };
+    reader.onload = function () {
+      $('csv').value = String(reader.result || '');
+      state.preset = 'custom'; openIds = {};
+      markPreset(); runAnalyzer(); writeHash();
+      e.target.value = '';
+    };
     reader.onerror = function () { $('csv-errors').textContent = 'Could not read that file.'; };
     reader.readAsText(f);
   });
+  $('export').addEventListener('click', exportCSV);
+  $('share').addEventListener('click', function () {
+    var url = location.href.split('#')[0] + hashFor();
+    copyText(url, function (ok) {
+      if (!ok) { toast('Copy failed. The address bar has the link.'); return; }
+      toast(presetBy(state.preset) ? 'Link copied with these settings.' : 'Link copied. Settings only: your own call log stays on this device.');
+    });
+  });
+  var tbody = $('calls').querySelector('tbody');
+  tbody.addEventListener('click', function (e) {
+    var tr = e.target.closest('tr.call-row');
+    if (tr) toggleRow(tr);
+  });
+  tbody.addEventListener('keydown', function (e) {
+    var tr = e.target.closest && e.target.closest('tr.call-row');
+    if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleRow(tr); }
+  });
+
   $('be-2').textContent = int(P.slot / P.burst);
-  update();
+  renderConfig();
+  runAnalyzer();
+  setupReveal();
+  // Open one interesting receipt so the drill-down is discoverable
+  if (current && presetBy(state.preset)) {
+    var first = current.a.calls.filter(function (c) { return c.parts.prompt > 0 && c.parts.short === 0; })[0] || current.a.calls[0];
+    if (first) { openIds[first.id] = true; renderTable(current.a); }
+  }
   selfTest();
 })();
 </script>
