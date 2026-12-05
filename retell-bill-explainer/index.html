@@ -306,7 +306,7 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
         <div class="field">
           <label for="llm">LLM</label>
           <select id="llm"></select>
-          <p class="hint">Some models show two rates on the pricing page. This tool uses the first listed rate.</p>
+          <p class="hint">Some models show two rates on the pricing page, Standard and Fast Tier. This tool uses the first listed (Standard) rate.</p>
         </div>
         <div class="field">
           <label for="tts">Text to speech (TTS)</label>
@@ -452,12 +452,12 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     <div class="grid2">
       <div class="notice">
         <h3>The long-prompt threshold</h3>
-        <p>Retell's billing docs say agent usage scales once prompt tokens pass 4,000. A Retell team reply in the community thread "Urgent Billing Transparency and Invoice Discrepancy Review" (May 2026) says above 3,500 tokens. A customer can't tell which applies. This tool uses 4,000, the figure in the docs.</p>
+        <p>Retell's billing docs and pricing page both say agent usage scales once prompt tokens pass 4,000. A reply in the community thread "Urgent Billing Transparency and Invoice Discrepancy Review" (May 2026), written in Retell's voice, says above 3,500 tokens, with a factor of tokens / 3,500. A customer can't tell which applies. This tool uses 4,000, the figure in the docs.</p>
         <p class="calc" id="threshold-calc"></p>
       </div>
       <div class="notice">
         <h3>The verified phone number fee</h3>
-        <p>One pricing table shows it as $10 a month. Another shows a one-time $10. A thread in the community forum reports a $100 charge. A customer comparing the three has no way to know which one their invoice should show.</p>
+        <p>Both subscription tables on the pricing page list it at $10 per number per month, and the second one also says "One-time $10 fee". A community thread from March 2026 reports a $100 charge, which Retell support called a bug and refunded. A customer reading all three can't tell what their invoice should show.</p>
       </div>
     </div>
     <p class="closing">Small gaps like these turn into support tickets and lost trust. One clear source of truth fixes both.</p>
@@ -511,7 +511,7 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
   var P = {
     infra: 0.055,
     llm: [
-      ['tell-1', 'Tell-1 (Retell’s own model)', 0.035],
+      ['tell-1', 'Tell 1 (Retell’s own model, beta)', 0.035],
       ['gpt-5.1', 'GPT 5.1', 0.04],
       ['claude-5.5-sonnet', 'Claude 5.5 Sonnet', 0.064],
       ['claude-4.6-sonnet', 'Claude 4.6 Sonnet', 0.08],
@@ -925,7 +925,7 @@ footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
     var extra = alt.totals.total - a.totals.total;
     var n = rows.filter(function (r) { return r.connected > 0 && r.outcome !== 'failed' && r.tokens > FORUM_THRESHOLD; }).length;
     var n4 = rows.filter(function (r) { return r.connected > 0 && r.outcome !== 'failed' && r.tokens > DOC_THRESHOLD; }).length;
-    $('threshold-calc').innerHTML = 'On the call log above: at 4,000 tokens, ' + n4 + ' ' + plural(n4, 'call is', 'calls are') + ' scaled. If the threshold were 3,500 with the same formula (tokens / 3,500), ' + n + ' ' + plural(n, 'call', 'calls') + ' would be scaled and the bill would be ' + usd(extra, 2) + ' higher (' + usd(alt.totals.total, 2) + ' vs ' + usd(a.totals.total, 2) + ').';
+    $('threshold-calc').innerHTML = 'On the call log above: at 4,000 tokens, ' + n4 + ' ' + plural(n4, 'call is', 'calls are') + ' scaled. With the 3,500 threshold and formula from that reply (tokens / 3,500), ' + n + ' ' + plural(n, 'call', 'calls') + ' would be scaled and the bill would be ' + usd(extra, 2) + ' higher (' + usd(alt.totals.total, 2) + ' vs ' + usd(a.totals.total, 2) + ').';
   }
 
   function update() { renderConfig(); runAnalyzer(); }
