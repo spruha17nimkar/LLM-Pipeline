@@ -224,6 +224,31 @@ footer p{margin:0 0 8px}
 footer .who{font-weight:600}
 footer .selftest{font-size:12.5px;color:var(--muted);margin-top:14px}
 
+/* Idea calculators */
+.assume-bar{max-width:560px;background:var(--soft);padding:12px 14px;border-left:3px solid var(--ink)}
+.assume-bar label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.calc{background:var(--soft);padding:12px 12px 10px;margin:4px 0 12px;font-size:13.5px}
+.cin{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin:0 0 8px}
+.cin label{color:var(--ink-2)}
+.cin .numin{width:96px;font-size:14px;padding:5px 7px}
+.cin .unit{color:var(--muted);width:12px}
+.cout{border-top:1px solid var(--ink);padding-top:8px;margin-top:4px}
+.cout .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-variant-numeric:tabular-nums}
+.cout .row b{font-weight:700}
+.cout .row.neg span:last-child{color:var(--warn)}
+.cout .row.pos span:last-child{color:var(--accent)}
+.cout .verdict{margin:6px 0 0;font-size:13px;color:var(--ink-2)}
+
+/* Monthly fees */
+.monthly{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.mrow{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;font-size:14px;line-height:1.3}
+.mrow .r{display:block;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.numin{font:inherit;font-size:15px;width:64px;padding:7px 8px;border:1px solid #bdbdb7;border-radius:3px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
+.numin.wide{width:140px}
+.big.allin .v{color:var(--ink)}
+.big.allin .v.up{color:var(--warn)}
+.save.fixed .fig{color:var(--warn)}
+
 /* Presets */
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .chip{font-size:13.5px;padding:7px 12px;border:1px solid #bdbdb7;border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
@@ -313,7 +338,7 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
   .wrap{padding:0 16px}
   section{padding:40px 0}
   .masthead .top span:last-child{display:none}
-  .checks{grid-template-columns:1fr}
+  .checks,.monthly{grid-template-columns:1fr}
   .cards{grid-template-columns:1fr}
   .card{border-right:0;border-bottom:1px solid var(--rule)}
   .card:last-child{border-bottom:0}
@@ -419,6 +444,15 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
           <legend>Per-call and usage add-ons</legend>
           <div class="checks" id="addons-call"></div>
         </fieldset>
+        <fieldset>
+          <legend>Monthly account fees</legend>
+          <div class="monthly" id="monthly"></div>
+          <div class="field" style="margin:12px 0 0">
+            <label for="volume">Connected minutes per month</label>
+            <input type="number" id="volume" class="numin wide" min="1" max="10000000" step="1" value="1000" inputmode="numeric">
+            <p class="hint">Fixed fees are spread over this volume to give the all-in rate.</p>
+          </div>
+        </fieldset>
         <div class="field">
           <label for="tokens">Prompt tokens per turn</label>
           <div class="range-row">
@@ -441,6 +475,7 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
           <div class="big"><span class="k">Advertised rate<small>Agent usage + telephony</small></span><span class="v"><span id="r-base">$0.125</span><span class="u">/min</span></span></div>
           <div class="big eff"><span class="k">Effective rate<small id="r-eff-sub">After prompt scaling</small></span><span class="v"><span id="r-eff">$0.125</span><span class="u">/min</span></span></div>
           <div class="big pct"><span class="k">Above advertised</span><span class="v" id="r-pct">0.0%</span></div>
+          <div class="big allin"><span class="k">All-in rate<small id="r-allin-sub">Including monthly fees</small></span><span class="v"><span id="r-allin">$0.125</span><span class="u">/min</span></span></div>
         </div>
         <table class="mini" id="r-break" aria-label="Per-minute breakdown"></table>
         <p class="shortcheck" id="r-short"></p>
@@ -567,6 +602,7 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
           <li>Per-minute add-ons are part of agent usage (as on the pricing page), so they follow the same billed agent seconds.</li>
           <li>The transfer agent in a warm transfer is billed at the same agent rate, without prompt scaling.</li>
           <li>AI QA is counted on the log's total connected minutes, with the first 100 minutes free.</li>
+          <li>The call log covers one month, so monthly fees are added once. Verified numbers are counted at $10 a month, the rate both pricing tables list.</li>
         </ul>
       </div>
     </details>
@@ -609,24 +645,49 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
   <div class="wrap">
     <p class="kicker">06 &middot; Experiments</p>
     <h2>Three pricing ideas I'd test</h2>
+    <p class="lede">Each idea gives something up. The calculators show the trade-off. Only the $8, $0.10 and 80-minute figures come from Retell's pricing page. Every other input is an example for you to change.</p>
+    <div class="assume-bar">
+      <label for="ic-cost">Variable cost per minute, as a share of price</label>
+      <div class="range-row"><input type="range" id="ic-cost" min="10" max="90" step="5" value="50"><output id="ic-cost-out" for="ic-cost">50%</output></div>
+      <p class="hint">A placeholder: Retell's real cost per minute isn't public. Ideas 02 and 03 use it.</p>
+    </div>
     <div class="grid3" style="margin-top:24px">
       <article class="idea">
         <span class="no">01</span>
         <h3>Concurrency advice</h3>
-        <p>An extra concurrency slot costs $8 a month. Burst calls above the limit cost $0.10 a minute. At <span class="tab" id="be-2">80</span> burst minutes a month the two are equal, and past that the slot is cheaper.</p>
-        <p>Retell could suggest the slot automatically once an account crosses that line. The customer saves money, and unpredictable burst usage becomes steady monthly revenue.</p>
+        <p>An extra concurrency slot costs $8 a month. Burst calls above the limit cost $0.10 a minute extra. Past <span class="tab" id="be-2">80</span> burst minutes a month, the slot is cheaper for the customer.</p>
+        <p><b>The trade-off:</b> suggesting the slot costs Retell revenue on that account. It earns that back only if it keeps accounts that would otherwise leave over a bill they feel they overpaid.</p>
+        <div class="calc">
+          <div class="cin"><label for="ic1-b">Burst minutes a month</label><input type="number" class="numin" id="ic1-b" min="0" step="10" value="200"><span class="unit"></span></div>
+          <div class="cin"><label for="ic1-a">Account's monthly bill (example)</label><input type="number" class="numin" id="ic1-a" min="1" step="100" value="1500"><span class="unit"></span></div>
+          <div class="cout" id="ic1-out" aria-live="polite"></div>
+        </div>
+        <p>Suggest the slot only after two months in a row above 80 burst minutes, and present it as "your calls always connect at the normal rate."</p>
         <p class="test"><b>How I'd test it:</b> 4 to 6 week pilot on a small customer group, watching conversion, expansion and gross margin per minute.</p>
       </article>
       <article class="idea">
         <span class="no">02</span>
         <h3>Rollover on enterprise commits</h3>
-        <p>Let up to 15% of unused committed minutes roll into the next quarter. Less fear of paying for minutes that go unused makes it easier for a customer to commit to a larger volume.</p>
+        <p>Let up to 15% of unused committed minutes roll into the next quarter. A buyer who worries about paying for minutes they won't use will commit to more if part of the unused amount carries over.</p>
+        <p><b>The trade-off:</b> the cash is already collected, so the cost is serving the rolled minutes later. It pays off if the commit grows enough to cover that. 15% is a starting point; the pilot would compare it with 10%.</p>
+        <div class="calc">
+          <div class="cin"><label for="ic2-c">Quarterly commit, minutes</label><input type="number" class="numin" id="ic2-c" min="1000" step="10000" value="300000"><span class="unit"></span></div>
+          <div class="cin"><label for="ic2-p">Committed rate, $/min (example)</label><input type="number" class="numin" id="ic2-p" min="0.01" step="0.01" value="0.10"><span class="unit"></span></div>
+          <div class="cin"><label for="ic2-u">Share left unused</label><input type="number" class="numin" id="ic2-u" min="0" max="100" step="1" value="20"><span class="unit">%</span></div>
+          <div class="cin"><label for="ic2-g">Commit growth from the offer</label><input type="number" class="numin" id="ic2-g" min="0" max="200" step="1" value="20"><span class="unit">%</span></div>
+          <div class="cout" id="ic2-out" aria-live="polite"></div>
+        </div>
         <p class="test"><b>How I'd test it:</b> 4 to 6 week pilot on a small customer group, watching conversion, expansion and gross margin per minute.</p>
       </article>
       <article class="idea">
         <span class="no">03</span>
         <h3>Partner volume rate</h3>
         <p>Tie a lower per-minute rate to Retell's existing Solution Partner tiers (Gold, Diamond, Elite), so agencies can resell Retell with a margin and have a reason to move up a tier.</p>
+        <p><b>The trade-off:</b> every partner minute earns less. The discount pays off only if partners bring enough extra volume. To avoid undercutting direct sales, it should apply only to partner-managed accounts.</p>
+        <div class="calc">
+          <div class="cin"><label for="ic3-d">Partner discount</label><input type="number" class="numin" id="ic3-d" min="0" max="80" step="1" value="10"><span class="unit">%</span></div>
+          <div class="cout" id="ic3-out" aria-live="polite"></div>
+        </div>
         <p class="test"><b>How I'd test it:</b> 4 to 6 week pilot on a small customer group, watching conversion, expansion and gross margin per minute.</p>
       </article>
     </div>
@@ -686,8 +747,21 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     ],
     qaFreeMin: 100, qaRate: 0.10,
     branded: 0.10, batch: 0.005,
-    freeSlots: 20, slot: 8, burst: 0.10, number: 2
+    freeSlots: 20, slot: 8, burst: 0.10, number: 2,
+    // Monthly subscription items (pricing page, "Monthly Subscription Items")
+    monthly: [
+      ['numbers', 'Retell phone numbers', 2, 'per number', 'Retell number', 'Retell numbers'],
+      ['verified', 'Verified phone numbers', 10, 'per number', 'verified number', 'verified numbers'],
+      ['slots', 'Extra concurrency slots (20 free)', 8, 'per slot', 'extra concurrency slot', 'extra concurrency slots'],
+      ['kbs', 'Extra knowledge bases (10 free)', 8, 'per knowledge base, prorated', 'extra knowledge base', 'extra knowledge bases']
+    ]
   };
+  function monthlyTotal(m) {
+    var t = 0;
+    P.monthly.forEach(function (x) { t += (m && m[x[0]] || 0) * x[2]; });
+    return t;
+  }
+  function noMonthly() { return { numbers: 0, verified: 0, slots: 0, kbs: 0 }; }
   var DOC_THRESHOLD = 4000;   // billing-exceptions docs and pricing page
   var FORUM_THRESHOLD = 3500; // community reply, May 2026
   var SHORT_MIN = 10;
@@ -698,7 +772,8 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     addons: { kb: false, denoise: false, guard: false, pii: false },
     qa: false, branded: false, batch: false,
     tokens: 3000, dynamic: true,
-    preset: 'mixed', cap: CAP_MAX, vmHang: false
+    preset: 'mixed', cap: CAP_MAX, vmHang: false,
+    monthly: { numbers: 0, verified: 0, slots: 0, kbs: 0 }, volume: 1000
   };
   var state = JSON.parse(JSON.stringify(DEFAULT_STATE));
 
@@ -798,7 +873,10 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     });
     var qaCost = s.qa ? Math.max(0, t.connected / 60 - P.qaFreeMin) * P.qaRate : 0;
     t.addon += qaCost; t.total += qaCost; wf.addons += qaCost;
-    return { rates: r, calls: calls, totals: t, wf: wf, qaCost: qaCost, naive: wf.adv,
+    var monthly = monthlyTotal(s.monthly);
+    t.usage = t.total;
+    t.total += monthly; wf.monthly = monthly;
+    return { rates: r, calls: calls, totals: t, wf: wf, qaCost: qaCost, monthly: monthly, naive: wf.adv,
       perMin: t.connected > 0 ? t.total / (t.connected / 60) : 0,
       advRate: r.agent + r.tel };
   }
@@ -914,6 +992,14 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
   var PRESETS = [
     { key: 'mixed', name: 'Mixed sample', csv: SAMPLE,
       note: '20 calls: normal conversations, short calls, voicemails, and cold and warm transfers.' },
+    { key: 'small', name: 'Small account, first month', monthly: { numbers: 2, verified: 1 },
+      csv: genLog(31, 18, 'A-', function (p, ri, tok) {
+        var t = tok(3000, 4600);
+        if (p < 0.4) return [ri(3, 9), t, true, 'completed', 0, 0, 0, true];
+        if (p < 0.65) return [ri(15, 40), t, true, 'voicemail', 0, 0, 0, true];
+        return [ri(30, 65), t, true, 'completed', 0, 0, 0, true];
+      }),
+      note: 'A low-volume account testing outbound calls: 18 calls, mostly short or voicemail, with 2 Retell numbers and 1 verified number. On the default setup it lands in the same range as the $1.47 a minute one forum customer reported, using only published prices.' },
     { key: 'outbound', name: 'Outbound campaign',
       csv: genLog(7, 24, 'O-', function (p, ri, tok) {
         var t = tok(2800, 4400);
@@ -1007,6 +1093,21 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
       '<label class="check"><input type="checkbox" data-flag="branded"><span>Branded call <span class="r">+$0.10 per outbound call</span></span></label>' +
       '<label class="check"><input type="checkbox" data-flag="batch"><span>Batch call <span class="r">+$0.005 per dial</span></span></label>' +
       '<label class="check"><input type="checkbox" data-flag="qa"><span>AI QA <span class="r">100 min free, then $0.10/min</span></span></label>';
+    $('monthly').innerHTML = P.monthly.map(function (m) {
+      return '<label class="mrow"><input type="number" class="numin" min="0" max="999" step="1" value="0" inputmode="numeric" data-monthly="' + m[0] + '">' +
+        '<span>' + esc(m[1]) + '<span class="r">$' + m[2] + '/month ' + esc(m[3]) + '</span></span></label>';
+    }).join('');
+    $('monthly').addEventListener('input', function (e) {
+      var k = e.target.getAttribute('data-monthly');
+      if (!k) return;
+      var v = Math.max(0, Math.min(999, Math.floor(+e.target.value || 0)));
+      state.monthly[k] = v;
+      update();
+    });
+    $('volume').addEventListener('input', function (e) {
+      var v = Math.floor(+e.target.value || 0);
+      if (v >= 1) { state.volume = Math.min(v, 10000000); renderConfig(); writeHash(); }
+    });
     $('presets').innerHTML = PRESETS.map(function (p) {
       return '<button type="button" class="chip" data-preset="' + p.key + '" aria-pressed="false">' + esc(p.name) + '</button>';
     }).join('');
@@ -1032,7 +1133,19 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     [].forEach.call(document.querySelectorAll('[data-flag]'), function (el) { el.checked = !!state[el.getAttribute('data-flag')]; });
     $('tokens').value = state.tokens; $('dynamic').checked = state.dynamic;
     $('cap').value = state.cap; $('vmhang').checked = state.vmHang;
+    [].forEach.call(document.querySelectorAll('[data-monthly]'), function (el) { el.value = state.monthly[el.getAttribute('data-monthly')] || 0; });
+    $('volume').value = state.volume;
     renderCapLabel();
+  }
+  function presetMonthly(p) {
+    var m = noMonthly(), k;
+    if (p && p.monthly) for (k in p.monthly) m[k] = p.monthly[k];
+    return m;
+  }
+  function describeMonthly(m) {
+    var parts = [];
+    P.monthly.forEach(function (x) { if (m[x[0]]) parts.push(m[x[0]] + ' ' + (m[x[0]] === 1 ? x[4] : x[5])); });
+    return parts.length ? parts.join(', ') + ' (' + usd(monthlyTotal(m), 2) + '/month)' : 'none';
   }
   function renderCapLabel() { $('cap-out').textContent = state.cap >= CAP_MAX ? 'No cap' : int(state.cap) + ' tokens'; }
 
@@ -1040,9 +1153,12 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     var p = presetBy(key);
     if (!p) return;
     state.preset = key;
+    state.monthly = presetMonthly(p);
     $('csv').value = p.csv;
     openIds = {};
+    syncControls();
     markPreset();
+    renderConfig();
     runAnalyzer();
     writeHash();
   }
@@ -1054,7 +1170,9 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     var badge = $('data-badge');
     badge.textContent = p ? 'Sample data' : 'Your data';
     badge.className = 'badge' + (p ? '' : ' user');
-    $('preset-note').textContent = p ? 'Sample: ' + p.note : 'Your own call log. It stays in this browser and is never uploaded anywhere.';
+    $('preset-note').textContent = p
+      ? 'Sample: ' + p.note + ' Monthly fees set in the configurator: ' + describeMonthly(presetMonthly(p)) + '.'
+      : 'Your own call log. It stays in this browser and is never uploaded anywhere. Set your monthly fees in the configurator above.';
   }
 
   function renderConfig() {
@@ -1072,6 +1190,13 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     var pe = $('r-pct');
     pe.className = 'v' + (diff > 0.00005 ? ' up' : '');
     tween(pe, diff, function (v) { return (v > 0.00005 ? '+' : '') + pct(v); });
+    var mon = monthlyTotal(state.monthly), monPerMin = mon / state.volume, allin = eff + monPerMin;
+    var ai = $('r-allin');
+    ai.parentNode.className = 'v' + (monPerMin > 0.00005 ? ' up' : '');
+    tween(ai, allin, function (v) { return usd(v, 3); });
+    $('r-allin-sub').textContent = mon > 0
+      ? usd(mon, 2) + '/month in fees over ' + int(state.volume) + ' min'
+      : 'No monthly fees set';
 
     var llm = find(P.llm, state.llm), tts = find(P.tts, state.tts);
     var rows = [
@@ -1081,6 +1206,10 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     html += '<tr><td><b>Advertised</b></td><td class="n"><b>' + usd(base, 4) + '</b></td></tr>';
     if (factor > 1) html += '<tr class="sur"><td>+ prompt scaling (' + billed60 + ' s billed per 60 s)</td><td class="n">+' + usd(eff - base, 4) + '</td></tr>';
     html += '<tr class="tot"><td>Effective per connected minute</td><td class="n">' + usd(eff, 4) + '</td></tr>';
+    if (mon > 0) {
+      html += '<tr class="sur"><td>+ monthly fees (' + usd(mon, 2) + ' / ' + int(state.volume) + ' min)</td><td class="n">+' + usd(monPerMin, 4) + '</td></tr>';
+      html += '<tr class="tot"><td>All-in per connected minute</td><td class="n">' + usd(allin, 4) + '</td></tr>';
+    }
     $('r-break').innerHTML = html;
 
     var sc = 6, scAgent = state.dynamic ? SHORT_MIN : sc;
@@ -1136,7 +1265,7 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     var t = a.totals, gap = t.total - a.naive, gp = a.naive > 0 ? gap / a.naive : 0;
     var mins = t.connected / 60;
     tween($('c-total'), t.total, function (v) { return usd(v, 2); });
-    $('c-total-s').textContent = a.calls.length + ' calls, ' + mins.toFixed(1) + ' connected min';
+    $('c-total-s').textContent = a.calls.length + ' calls, ' + mins.toFixed(1) + ' connected min' + (a.monthly > 0 ? ', incl. ' + usd(a.monthly, 2) + ' monthly fees' : '');
     tween($('c-naive'), a.naive, function (v) { return usd(v, 2); });
     $('c-naive-s').textContent = usd(a.advRate, 3) + '/min advertised x ' + mins.toFixed(1) + ' min';
     tween($('c-rate'), a.perMin, function (v) { return usd(v, 3); });
@@ -1153,6 +1282,7 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     { key: 'postTel', label: '+ Post-transfer telephony', sub: 'Line time after the agent leaves' },
     { key: 'overlap', label: '+ Warm-transfer overlap', sub: 'Transfer agent billed alongside' },
     { key: 'addons', label: '+ Add-ons', sub: 'Per-call fees and AI QA' },
+    { key: 'monthly', label: '+ Monthly fees', sub: 'Numbers, concurrency, knowledge bases (log = one month)' },
     { key: 'other', label: 'Agent time adjustment', sub: 'Transfer rows where agent time differs from connected time' },
     { key: 'total', label: 'Actual total', sub: 'What the invoice shows', total: true }
   ];
@@ -1166,7 +1296,7 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
   }
   function renderWaterfall(a) {
     var w = a.wf;
-    var vals = { adv: w.adv, prompt: w.prompt, short: w.short, postTel: w.postTel, overlap: w.overlap, addons: w.addons, other: w.other, total: a.totals.total };
+    var vals = { adv: w.adv, prompt: w.prompt, short: w.short, postTel: w.postTel, overlap: w.overlap, addons: w.addons, monthly: w.monthly, other: w.other, total: a.totals.total };
     $('wfs-adv').textContent = usd(a.advRate, 3) + '/min x connected minutes';
     var run = 0, max = 0, geo = {};
     WF_STEPS.forEach(function (s) {
@@ -1266,7 +1396,10 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     $('calls').querySelector('tbody').innerHTML = body || '<tr><td colspan="9" class="muted">No valid calls to show.</td></tr>';
     var t = a.totals;
     var qa = a.qaCost > 0 ? ' (incl. AI QA ' + usd(a.qaCost, 2) + ')' : '';
-    $('calls').querySelector('tfoot').innerHTML = '<tr>' +
+    var monRow = a.monthly > 0 ? '<tr class="monthly-row">' +
+      '<td data-label="Monthly fees">Monthly fees</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td>' +
+      '<td class="n" data-label="Amount">' + usd(a.monthly, 4) + '</td><td class="tagcell" data-label="Includes"><div class="tags"><span class="tag up">' + esc(describeMonthly(state.monthly)) + '</span></div></td></tr>' : '';
+    $('calls').querySelector('tfoot').innerHTML = monRow + '<tr>' +
       '<td data-label="Total">All calls</td><td class="blank"></td>' +
       '<td class="n" data-label="Connected s">' + int(t.connected) + '</td>' +
       '<td class="n" data-label="Billed agent s">' + int(t.billed) + '</td>' +
@@ -1287,6 +1420,15 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
 
   function renderSavings(a) {
     var cards = [];
+    var mins = a.totals.connected / 60;
+    if (a.monthly > 0 && a.totals.total > 0 && a.monthly / a.totals.total >= 0.2 && mins > 0) {
+      var share = a.monthly / a.totals.total, perMin = a.monthly / mins;
+      var at1000 = a.monthly / 1000;
+      cards.push('<div class="save fixed"><h3>Fixed fees set the rate</h3><div class="fig">' + pct(share) + '</div>' +
+        '<p>Monthly fees are ' + usd(a.monthly, 2) + ' of this ' + usd(a.totals.total, 2) + ' bill. Spread over ' + mins.toFixed(1) + ' connected minutes, they add ' + usd(perMin, 3) + ' to every minute.</p>' +
+        '<p>Usage alone comes to ' + usd(a.totals.usage / mins, 3) + ' a minute. At 1,000 minutes a month the same fees would add ' + usd(at1000, 3) + '. Releasing unused numbers helps most while volume is low.</p>' +
+        '<p class="src">At low volume, fixed fees like these can turn an advertised $0.12 into a bill that works out to more than $1 a minute.</p></div>');
+    }
     var longCalls = a.calls.filter(function (c) { return c.parts.prompt > 0; });
     if (longCalls.length) {
       var save = longCalls.reduce(function (s, c) { return s + c.parts.prompt; }, 0);
@@ -1319,6 +1461,55 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
 
   function update() { renderConfig(); runAnalyzer(); writeHash(); }
 
+  /* ---------- Pricing idea calculators ---------- */
+  var ROLLOVER_CAP = 0.15;
+  function ideaConcurrency(burstMin, accountBill) {
+    var burst = burstMin * P.burst, giveUp = burst - P.slot;
+    return { burst: burst, slot: P.slot, giveUp: giveUp, oneIn: giveUp > 0 ? Math.ceil(accountBill / giveUp - 1e-9) : null };
+  }
+  function ideaRollover(commit, rate, unusedShare, growth, costShare) {
+    var rolledShare = Math.min(unusedShare, ROLLOVER_CAP);
+    var rolled = rolledShare * commit;
+    var cost = rolled * rate * costShare;
+    var gain = growth * commit * rate * (1 - costShare);
+    return { rolled: rolled, cost: cost, gain: gain, net: gain - cost, breakEven: rolledShare * costShare / (1 - costShare) };
+  }
+  function ideaPartner(discount, costShare) {
+    var margin = 1 - costShare;
+    return { revenueFlat: discount / (1 - discount), profitFlat: discount < margin ? discount / (margin - discount) : Infinity, margin: margin };
+  }
+  function num(id, min, max) { var v = parseFloat($(id).value); if (!isFinite(v)) v = min; return Math.max(min, Math.min(max, v)); }
+  function crow(label, value, cls) { return '<div class="row' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><span>' + value + '</span></div>'; }
+  function renderIdeas() {
+    var k = num('ic-cost', 10, 90) / 100;
+    $('ic-cost-out').textContent = Math.round(k * 100) + '%';
+
+    var B = num('ic1-b', 0, 1e7), A = num('ic1-a', 1, 1e9), c1 = ideaConcurrency(B, A);
+    $('ic1-out').innerHTML = c1.giveUp <= 0
+      ? crow('Burst cost now', usd(c1.burst, 2) + '/mo') + crow('One extra slot', usd(c1.slot, 2) + '/mo') +
+        '<p class="verdict">At ' + int(B) + ' burst minutes, burst is still the cheaper option, so there is nothing to suggest.</p>'
+      : crow('Burst cost now', usd(c1.burst, 2) + '/mo') + crow('One extra slot', usd(c1.slot, 2) + '/mo') +
+        crow('<b>Retell gives up</b>', '<b>−' + usd(c1.giveUp, 2) + '/mo</b>', 'neg') +
+        '<p class="verdict">Pays for itself if, out of every <b>' + int(c1.oneIn) + '</b> accounts that get the suggestion, it stops 1 from leaving. Assumes one slot absorbs the burst.</p>';
+
+    var C = num('ic2-c', 1000, 1e10), p = num('ic2-p', 0.01, 10), U = num('ic2-u', 0, 100) / 100, G = num('ic2-g', 0, 200) / 100;
+    var c2 = ideaRollover(C, p, U, G, k);
+    $('ic2-out').innerHTML =
+      crow('Minutes rolled over', int(c2.rolled)) +
+      crow('Cost to serve them later', '−' + usd(c2.cost, 0), 'neg') +
+      crow('Margin on the bigger commit', '+' + usd(c2.gain, 0), 'pos') +
+      crow('<b>Net per quarter</b>', '<b>' + signed(c2.net, 0) + '</b>', c2.net >= 0 ? 'pos' : 'neg') +
+      '<p class="verdict">Breaks even if the commit grows by <b>' + pct(c2.breakEven) + '</b> or more.</p>';
+
+    var d = num('ic3-d', 0, 80) / 100, c3 = ideaPartner(d, k);
+    $('ic3-out').innerHTML =
+      crow('Extra partner volume to keep revenue flat', pct(c3.revenueFlat)) +
+      crow('<b>Extra volume to keep gross profit flat</b>', '<b>' + (isFinite(c3.profitFlat) ? pct(c3.profitFlat) : 'not reachable') + '</b>', 'neg') +
+      '<p class="verdict">' + (isFinite(c3.profitFlat)
+        ? 'At a ' + Math.round(c3.margin * 100) + '% gross margin, a ' + Math.round(d * 100) + '% discount needs partners to bring ' + pct(c3.profitFlat) + ' more minutes. A small step per tier keeps that reachable.'
+        : 'The discount is larger than the gross margin, so no amount of extra volume makes it pay.') + '</p>';
+  }
+
   /* ---------- Share link ---------- */
   function hashFor() {
     var add = [];
@@ -1329,6 +1520,8 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     if (presetBy(state.preset)) q.push('log=' + state.preset);
     if (state.cap < CAP_MAX) q.push('cap=' + state.cap);
     if (state.vmHang) q.push('vm=1');
+    q.push('mon=' + P.monthly.map(function (x) { return state.monthly[x[0]] || 0; }).join('.'));
+    if (state.volume !== 1000) q.push('vol=' + state.volume);
     return '#' + q.join('&');
   }
   function writeHash() {
@@ -1351,7 +1544,15 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     if (presetBy(q.log)) state.preset = q.log;
     var cap = parseInt(q.cap, 10); if (cap >= 2000 && cap < CAP_MAX) state.cap = Math.round(cap / 100) * 100;
     if (q.vm === '1') state.vmHang = true;
+    if (q.mon) {
+      var mv = q.mon.split('.');
+      state.monthly = noMonthly();
+      P.monthly.forEach(function (x, i) { var n = parseInt(mv[i], 10); if (n >= 0 && n <= 999) state.monthly[x[0]] = n; });
+      hashMonthly = true;
+    }
+    var vol = parseInt(q.vol, 10); if (vol >= 1 && vol <= 10000000) state.volume = vol;
   }
+  var hashMonthly = false;
   function toast(msg) {
     var t = $('toast');
     t.textContent = msg;
@@ -1384,9 +1585,13 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
         c.agentCost.toFixed(4), c.telCost.toFixed(4), c.addonCost.toFixed(4), c.total.toFixed(4),
         c.tags.map(function (t) { return t[0]; }).join('; ')].map(csvCell).join(','));
     });
+    P.monthly.forEach(function (x) {
+      var n = state.monthly[x[0]] || 0;
+      if (n) lines.push(['MONTHLY', '', '', '', '', '', '', '', (n * x[2]).toFixed(4), (n * x[2]).toFixed(4), n + ' x ' + x[1] + ' at $' + x[2] + '/month'].map(csvCell).join(','));
+    });
     if (a.qaCost > 0) lines.push(['AI_QA', '', '', '', '', '', '', '', a.qaCost.toFixed(4), a.qaCost.toFixed(4), 'AI QA above 100 free minutes'].map(csvCell).join(','));
     var t = a.totals;
-    lines.push(['TOTAL', '', t.connected, t.billed, '', '', t.agent.toFixed(4), t.tel.toFixed(4), t.addon.toFixed(4), t.total.toFixed(4), ''].join(','));
+    lines.push(['TOTAL', '', t.connected, t.billed, '', '', t.agent.toFixed(4), t.tel.toFixed(4), (t.addon + a.monthly).toFixed(4), t.total.toFixed(4), ''].join(','));
     var blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var link = document.createElement('a');
@@ -1400,7 +1605,7 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
   function setupReveal() {
     var wfRows = $('wf');
     var countEls = ['c-total', 'c-naive', 'c-rate', 'c-gap'].map($);
-    var liveNow = ['r-base', 'r-eff', 'r-pct', 'wi-base', 'wi-new', 'wi-save', 'wi-rate'].map($);
+    var liveNow = ['r-base', 'r-eff', 'r-pct', 'r-allin', 'wi-base', 'wi-new', 'wi-save', 'wi-rate'].map($);
     goLive(liveNow, false);
     var amtEls = WF_STEPS.map(function (s) { return $('wfa-' + s.key); });
     if (REDUCED || !('IntersectionObserver' in window)) {
@@ -1453,8 +1658,9 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
     check('Concurrency break-even $8 / $0.10 = 80 min', Math.round(be * 1e6) / 1e6 === 80, String(be));
 
     PRESETS.forEach(function (p) {
-      var parsed = parseCSV(p.csv), a = analyze(parsed.rows, s, DOC_THRESHOLD), w = a.wf;
-      var sum = w.adv + w.other + w.short + w.prompt + w.postTel + w.overlap + w.addons;
+      var sp = JSON.parse(JSON.stringify(s)); sp.monthly = presetMonthly(p);
+      var parsed = parseCSV(p.csv), a = analyze(parsed.rows, sp, DOC_THRESHOLD), w = a.wf;
+      var sum = w.adv + w.other + w.short + w.prompt + w.postTel + w.overlap + w.addons + w.monthly;
       var perCall = a.calls.every(function (c) {
         var lines = r.agent * c.agentActive / 60 + c.parts.short + c.parts.prompt + c.parts.overlap + r.tel * c.connected / 60 + c.parts.postTel + c.perCall;
         return Math.abs(lines - c.total) < 1e-9;
@@ -1463,6 +1669,18 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
         parsed.errors.length === 0 && parsed.rows.length > 0 && Math.abs(sum - a.totals.total) < 1e-9 && perCall,
         parsed.rows.length + ' calls, ' + usd(a.totals.total, 4));
     });
+
+    var sm = JSON.parse(JSON.stringify(s)); sm.monthly = { numbers: 2, verified: 1, slots: 1, kbs: 1 };
+    var plain = analyze(parseCSV(SAMPLE).rows, s, DOC_THRESHOLD), withFees = analyze(parseCSV(SAMPLE).rows, sm, DOC_THRESHOLD);
+    check('Monthly fees: 2 numbers + 1 verified + 1 slot + 1 knowledge base add exactly $30.00',
+      r4(withFees.totals.total - plain.totals.total) === '30.0000' && withFees.monthly === 30, usd(withFees.totals.total - plain.totals.total, 4));
+
+    var i1 = ideaConcurrency(200, 1500), i1b = ideaConcurrency(80, 1500);
+    var i2 = ideaRollover(300000, 0.10, 0.20, 0.20, 0.5), i3 = ideaPartner(0.10, 0.5);
+    check('Pricing ideas: 200 burst min gives up $12 (1 in 125), none at 80; rollover breaks even at 15%; 10% partner discount needs 11.1% / 25%',
+      r4(i1.giveUp) === '12.0000' && i1.oneIn === 125 && i1b.giveUp <= 1e-9 &&
+      r4(i2.breakEven) === '0.1500' && r4(i2.rolled) === '45000.0000' && r4(i3.revenueFlat) === '0.1111' && r4(i3.profitFlat) === '0.2500',
+      usd(i1.giveUp, 2) + ', 1 in ' + i1.oneIn + ', BE ' + pct(i2.breakEven) + ', ' + pct(i3.revenueFlat) + ' / ' + pct(i3.profitFlat));
 
     var mixed = parseCSV(SAMPLE).rows;
     var capped = analyze(applyWhatIf(mixed, { cap: 4000, vmHang: true }), s, DOC_THRESHOLD);
@@ -1486,6 +1704,7 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
   buildControls();
   buildWaterfall();
   readHash();
+  if (!hashMonthly) state.monthly = presetMonthly(presetBy(state.preset));
   syncControls();
   $('csv').value = (presetBy(state.preset) || PRESETS[0]).csv;
   markPreset();
@@ -1531,6 +1750,8 @@ table.calls tr.detail > td{padding:0;border-bottom:2px solid var(--ink);backgrou
   });
 
   $('be-2').textContent = int(P.slot / P.burst);
+  ['ic-cost', 'ic1-b', 'ic1-a', 'ic2-c', 'ic2-p', 'ic2-u', 'ic2-g', 'ic3-d'].forEach(function (id) { $(id).addEventListener('input', renderIdeas); });
+  renderIdeas();
   renderConfig();
   runAnalyzer();
   setupReveal();
